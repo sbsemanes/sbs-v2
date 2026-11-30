@@ -440,6 +440,48 @@
       box-shadow: 0 4px 14px rgba(147, 51, 234, 0.35);
     }
 
+    /* Seksyen Data Murid & DB Modul */
+    .supabase-murid-card {
+      background: linear-gradient(145deg, rgba(56, 189, 248, 0.08), rgba(15, 23, 42, 0.94));
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 24px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    }
+    .db-modul-card {
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--border-slate);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 24px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.28);
+    }
+    .db-tab-btn {
+      background: rgba(15, 23, 42, 0.85);
+      color: var(--text-muted);
+      border: 1px solid var(--border-slate);
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: 0.2s;
+    }
+    .db-tab-btn:hover {
+      border-color: var(--neon-cyan);
+      color: #ffffff;
+    }
+    .db-tab-btn.active {
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      color: #ffffff;
+      border-color: transparent;
+      box-shadow: 0 4px 14px rgba(56, 189, 248, 0.3);
+    }
+
   </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./supabase-guru.js"></script>
@@ -501,7 +543,64 @@
       </div>
     </section>
 
-    <!-- SEKSYEN 2: PENGURUSAN DATA SEKOLAH, KURIKULUM, HEM & KOKURIKULUM (DROPDOWN SISTEM) -->
+    <!-- SEKSYEN 2: PENGURUSAN PENUH DATA MURID (SUPABASE) -->
+    <section class="supabase-murid-card" id="muridSupaSection">
+      <div class="supabase-guru-header" style="margin-bottom:14px;">
+        <div>
+          <span class="header-badge" style="background:rgba(56,189,248,0.18); color:#38bdf8; margin-bottom:4px;">
+            <i class="fas fa-user-graduate"></i> PENGURUSAN DATA MURID
+          </span>
+          <h2 style="font-size:1.15rem; font-weight:800; color:#ffffff;">Pengurusan Data Murid SK Mantin</h2>
+          <p style="font-size:0.8rem; color:var(--text-muted); margin-top:2px;">
+            Urus rekod murid, penempatan kelas, unit kokurikulum, naik tahun hadapan, serta muat naik pukal CSV.
+          </p>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <button id="btnNaikTahun" type="button" class="btn-action-amber" onclick="handleNaikTahun()">
+            <i class="fas fa-level-up-alt"></i> Naik Tahun Hadapan
+          </button>
+          <button id="btnUploadCSVMurid" type="button" class="btn-action-green" onclick="openCSVUploadModal()">
+            <i class="fas fa-file-csv"></i> Muat Naik CSV Murid
+          </button>
+          <button type="button" class="btn-action-primary" onclick="openMuridSupaModal()">
+            <i class="fas fa-user-plus"></i> Tambah Murid
+          </button>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:14px;">
+        <select id="filterMuridSupaTahun" class="form-select" style="min-width:140px;" onchange="filterMuridSupaTable()">
+          <option value="">Semua Tahun</option>
+        </select>
+        <select id="filterMuridSupaKelas" class="form-select" style="min-width:140px;" onchange="filterMuridSupaTable()">
+          <option value="">Semua Kelas</option>
+        </select>
+        <input type="text" id="searchMuridSupaInput" class="search-box" style="flex:1; min-width:220px; padding:8px 12px;" placeholder="Cari nama murid, tahun, kelas atau unit koko..." oninput="filterMuridSupaTable()">
+        <span id="muridSupaCountBadge" style="font-size:0.78rem; color:var(--text-muted); font-weight:600; padding:6px 10px; background:rgba(15,23,42,0.7); border:1px solid var(--border-slate); border-radius:8px;">0 murid</span>
+      </div>
+
+      <div class="table-container" style="max-height:380px;">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th style="width:50px;">Bil</th>
+              <th>Nama Murid</th>
+              <th>Tahun</th>
+              <th>Kelas</th>
+              <th>Agama</th>
+              <th>Unit Kokurikulum</th>
+              <th>Jawatan</th>
+              <th style="text-align:center;">Tindakan</th>
+            </tr>
+          </thead>
+          <tbody id="muridSupaTableBody">
+            <tr><td colspan="8" style="text-align:center; padding:24px; color:var(--text-muted);"><i class="fas fa-spinner fa-spin"></i> Memuatkan data murid dari pangkalan data...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SEKSYEN 3: PENGURUSAN DATA SEKOLAH, KURIKULUM, HEM & KOKURIKULUM (DROPDOWN SISTEM) -->
     <section class="ref-pilihan-card" id="refPilihanSection">
       <div class="supabase-guru-header" style="margin-bottom:8px;">
         <div>
@@ -541,78 +640,74 @@
       </div>
     </section>
 
-    <!-- PANEL PEMILIHAN DATA & PENAPIS -->
-    <div class="control-panel">
-      <div class="selector-group">
+    <!-- SEKSYEN 4: PENGURUSAN PANGKALAN DATA MODUL (TAB MENGIKUT DB) -->
+    <section class="db-modul-card">
+      <div class="supabase-guru-header" style="margin-bottom:8px;">
         <div>
-          <label style="font-size:0.75rem; color:var(--text-muted); display:block; margin-bottom:4px;">Pangkalan Data:</label>
-          <select id="dbSelector" class="form-select" onchange="handleDbChange()">
-            <option value="db_sekolah">1. DB Sekolah</option>
-            <option value="homepage">2. DB Homepage</option>
-            <option value="kurikulum">3. DB Kurikulum</option>
-            <option value="hem">4. DB Hal Ehwal Murid</option>
-            <option value="kokurikulum">5. DB Kokurikulum</option>
-          </select>
-        </div>
-
-        <div>
-          <label style="font-size:0.75rem; color:var(--text-muted); display:block; margin-bottom:4px;">Pilih Data:</label>
-          <select id="sheetSelector" class="form-select" onchange="fetchCurrentSheetData()"></select>
-        </div>
-
-        <!-- FILTER KHAS DATA MURID (TAHUN & KELAS) -->
-        <div id="filterTahunWrapper" style="display:none;">
-          <label style="font-size:0.75rem; color:var(--text-muted); display:block; margin-bottom:4px;">Filter Tahun:</label>
-          <select id="filterTahun" class="form-select" onchange="handleSearch()">
-            <option value="">Semua Tahun</option>
-          </select>
-        </div>
-
-        <div id="filterKelasWrapper" style="display:none;">
-          <label style="font-size:0.75rem; color:var(--text-muted); display:block; margin-bottom:4px;">Filter Kelas:</label>
-          <select id="filterKelas" class="form-select" onchange="handleSearch()">
-            <option value="">Semua Kelas</option>
-          </select>
-        </div>
-
-        <div>
-          <label style="font-size:0.75rem; color:var(--text-muted); display:block; margin-bottom:4px;">Carian Data:</label>
-          <input type="text" id="searchInput" class="search-box" placeholder="Cari dalam jadual..." oninput="handleSearch()">
+          <span class="header-badge" style="background:rgba(59,130,246,0.18); color:#60a5fa; margin-bottom:4px;">
+            <i class="fas fa-database"></i> REKOD & JADUAL MODUL
+          </span>
+          <h2 style="font-size:1.15rem; font-weight:800; color:#ffffff;">Pengurusan Pangkalan Data Modul</h2>
+          <p style="font-size:0.8rem; color:var(--text-muted); margin-top:2px;">
+            Pilih tab pangkalan data modul di bawah, kemudian pilih jadual data yang ingin diuruskan.
+          </p>
         </div>
       </div>
 
-      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-        <div id="modeIndicator" class="mode-indicator">
-          <i class="fas fa-table"></i> Mod Baris
-        </div>
-
-        <!-- BUTANG KHAS DATA MURID: NAIK TAHUN & MUAT NAIK CSV -->
-        <button id="btnNaikTahun" class="btn-action-amber" style="display:none;" onclick="handleNaikTahun()">
-          <i class="fas fa-level-up-alt"></i> Naik Tahun Hadapan
+      <div class="ref-tabs" role="tablist" aria-label="Pangkalan Data Modul">
+        <button type="button" role="tab" aria-selected="true" class="db-tab-btn active" data-db="homepage" onclick="switchDbTab('homepage', this)">
+          <i class="fas fa-home"></i> 1. DB Homepage
         </button>
-
-        <button id="btnUploadCSVMurid" class="btn-action-green" style="display:none;" onclick="openCSVUploadModal()">
-          <i class="fas fa-file-csv"></i> Muat Naik CSV Murid
+        <button type="button" role="tab" aria-selected="false" class="db-tab-btn" data-db="kurikulum" onclick="switchDbTab('kurikulum', this)">
+          <i class="fas fa-book"></i> 2. DB Kurikulum
         </button>
-
-        <button id="btnAddRowBtn" class="btn-action-primary" onclick="openAddModal()">
-          <i class="fas fa-plus"></i> Tambah Rekod
+        <button type="button" role="tab" aria-selected="false" class="db-tab-btn" data-db="hem" onclick="switchDbTab('hem', this)">
+          <i class="fas fa-user-check"></i> 3. DB Hal Ehwal Murid
+        </button>
+        <button type="button" role="tab" aria-selected="false" class="db-tab-btn" data-db="kokurikulum" onclick="switchDbTab('kokurikulum', this)">
+          <i class="fas fa-trophy"></i> 4. DB Kokurikulum
         </button>
       </div>
-    </div>
 
-    <!-- 1. TAMPILAN BARIS BIASA (ROW-WISE) -->
-    <div id="rowWiseContainer" class="table-container">
-      <table class="admin-table">
-        <thead id="tableHead"></thead>
-        <tbody id="tableBody">
-          <tr><td style="text-align:center; padding:30px; color:var(--text-muted);"><i class="fas fa-spinner fa-spin"></i> Memuatkan pangkalan data...</td></tr>
-        </tbody>
-      </table>
-    </div>
+      <input type="hidden" id="dbSelector" value="homepage">
 
-    <!-- 2. TAMPILAN MENGIKUT KOLUM (COLUMN-WISE) -->
-    <div id="columnWiseContainer" class="columns-grid-container" style="display:none;"></div>
+      <div class="control-panel" style="margin-bottom:16px; padding:12px 14px; background:rgba(15,23,42,0.55);">
+        <div class="selector-group">
+          <div>
+            <label style="font-size:0.75rem; color:var(--text-muted); display:block; margin-bottom:4px;">Pilih Data Jadual:</label>
+            <select id="sheetSelector" class="form-select" onchange="fetchCurrentSheetData()"></select>
+          </div>
+
+          <div>
+            <label style="font-size:0.75rem; color:var(--text-muted); display:block; margin-bottom:4px;">Carian Data:</label>
+            <input type="text" id="searchInput" class="search-box" placeholder="Cari dalam jadual..." oninput="handleSearch()">
+          </div>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <div id="modeIndicator" class="mode-indicator">
+            <i class="fas fa-table"></i> Mod Baris
+          </div>
+
+          <button id="btnAddRowBtn" class="btn-action-primary" onclick="openAddModal()">
+            <i class="fas fa-plus"></i> Tambah Rekod
+          </button>
+        </div>
+      </div>
+
+      <!-- 1. TAMPILAN BARIS BIASA (ROW-WISE) -->
+      <div id="rowWiseContainer" class="table-container">
+        <table class="admin-table">
+          <thead id="tableHead"></thead>
+          <tbody id="tableBody">
+            <tr><td style="text-align:center; padding:30px; color:var(--text-muted);"><i class="fas fa-spinner fa-spin"></i> Memuatkan pangkalan data...</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 2. TAMPILAN MENGIKUT KOLUM (COLUMN-WISE) -->
+      <div id="columnWiseContainer" class="columns-grid-container" style="display:none;"></div>
+    </section>
   </div>
 
   <!-- MODAL EDIT / TAMBAH ROW (UNTUK MOD BARIS) -->
@@ -739,6 +834,84 @@
           <button type="button" class="btn-secondary" onclick="closeModal('guruSupaModal')">Batal</button>
           <button type="submit" id="btnSaveGuruSupa" class="btn-action-green">
             <i class="fas fa-save"></i> Simpan Data Guru
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL TAMBAH / KEMASKINI DATA MURID (SUPABASE) -->
+  <div class="modal-overlay" id="muridSupaModal">
+    <div class="modal-box" style="max-width:720px; border-color:var(--neon-cyan); box-shadow:0 0 30px rgba(56,189,248,0.35);">
+      <div class="modal-header">
+        <div class="modal-title" id="muridSupaModalTitle" style="color:var(--neon-cyan);">Tambah Data Murid</div>
+        <button class="close-modal-btn" onclick="closeModal('muridSupaModal')">×</button>
+      </div>
+      <form id="muridSupaForm" onsubmit="handleMuridSupaSubmit(event)">
+        <input type="hidden" id="msEditId">
+        <div class="guru-form-grid">
+          <div class="form-group" style="grid-column: 1 / -1;">
+            <label class="form-label">Nama Murid *</label>
+            <input type="text" id="msNama" class="form-control" placeholder="Contoh: MUHAMMAD ALI BIN ABU" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Tahun</label>
+            <select id="msTahun" class="form-control"></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Kelas</label>
+            <select id="msKelas" class="form-control"></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Agama</label>
+            <select id="msAgama" class="form-control"></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Jawatan Murid (Pengawas / dll.)</label>
+            <input type="text" id="msJawatan" class="form-control" list="dlMsJawatan" placeholder="Pilihan / Kosong">
+            <datalist id="dlMsJawatan"></datalist>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Badan Beruniform</label>
+            <select id="msUniform" class="form-control"></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Kelab & Persatuan</label>
+            <select id="msPersatuan" class="form-control"></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Sukan & Permainan</label>
+            <select id="msSukan" class="form-control"></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Rumah Sukan</label>
+            <select id="msRumah" class="form-control"></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Bacaan (eTasmik)</label>
+            <select id="msBacaan" class="form-control"></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Muka Surat (eTasmik)</label>
+            <input type="text" id="msMukaSurat" class="form-control" placeholder="Contoh: 12">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Guru Tasmik</label>
+            <select id="msGuruTasmik" class="form-control"></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Catatan (eTasmik)</label>
+            <input type="text" id="msCatatan" class="form-control" placeholder="Catatan pilihan">
+          </div>
+          <div class="form-group" style="grid-column: 1 / -1;">
+            <label class="form-label">URL Gambar Murid (Pilihan)</label>
+            <input type="text" id="msGambar" class="form-control" placeholder="https://drive.google.com/...">
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn-secondary" onclick="closeModal('muridSupaModal')">Batal</button>
+          <button type="submit" id="btnSaveMuridSupa" class="btn-action-primary">
+            <i class="fas fa-save"></i> Simpan Data Murid
           </button>
         </div>
       </form>
@@ -962,9 +1135,203 @@
       activeUser = verified;
       document.getElementById('adminName').innerText = `${activeUser.nama} (Admin)`;
       fetchGuruSupa();
+      fetchMuridSupa();
       loadRefPilihan();
       fetchCurrentSheetData();
     });
+
+    // ========================================================
+    // PENGURUSAN PENUH DATA MURID DI SUPABASE
+    // ========================================================
+    let allSupaMurid = [];
+
+    async function fetchMuridSupa() {
+      const tb = document.getElementById('muridSupaTableBody');
+      tb.innerHTML = '<tr><td colspan="8" style="text-align:center; padding:24px; color:#94a3b8;"><i class="fas fa-spinner fa-spin"></i> Memuatkan data murid...</td></tr>';
+      try {
+        const { data, error } = await window.supabaseClient
+          .from('data_murid')
+          .select('*')
+          .order('tahun', { ascending: true })
+          .order('kelas', { ascending: true })
+          .order('nama_murid', { ascending: true });
+        if (error) throw error;
+        allSupaMurid = data || [];
+        populateMuridSupaFilterDropdowns();
+        filterMuridSupaTable();
+      } catch (err) {
+        tb.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:20px; color:#ef4444;">Ralat memuatkan data murid: ${err.message || err}</td></tr>`;
+      }
+    }
+
+    function populateMuridSupaFilterDropdowns() {
+      const fT = document.getElementById('filterMuridSupaTahun');
+      const fK = document.getElementById('filterMuridSupaKelas');
+      const prevT = fT.value;
+      const prevK = fK.value;
+
+      const tahunSet = [...new Set(allSupaMurid.map(m => (m.tahun || '').trim()).filter(Boolean))].sort();
+      const kelasSet = [...new Set(allSupaMurid.map(m => (m.kelas || '').trim()).filter(Boolean))].sort();
+
+      fT.innerHTML = '<option value="">Semua Tahun</option>' + tahunSet.map(t => `<option value="${t}">Tahun ${t}</option>`).join('');
+      fK.innerHTML = '<option value="">Semua Kelas</option>' + kelasSet.map(k => `<option value="${k}">${k}</option>`).join('');
+      fT.value = prevT;
+      fK.value = prevK;
+    }
+
+    function filterMuridSupaTable() {
+      const sT = (document.getElementById('filterMuridSupaTahun').value || '').trim().toLowerCase();
+      const sK = (document.getElementById('filterMuridSupaKelas').value || '').trim().toLowerCase();
+      const q = (document.getElementById('searchMuridSupaInput').value || '').trim().toLowerCase();
+
+      const filtered = allSupaMurid.filter(m => {
+        if (sT && (m.tahun || '').trim().toLowerCase() !== sT) return false;
+        if (sK && (m.kelas || '').trim().toLowerCase() !== sK) return false;
+        if (q) {
+          const hay = [m.nama_murid, m.tahun, m.kelas, m.agama, m.uniform, m.persatuan, m.sukan, m.rumah_sukan, m.jawatan].join(' ').toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+      renderMuridSupaTable(filtered);
+    }
+
+    function renderMuridSupaTable(list) {
+      const tb = document.getElementById('muridSupaTableBody');
+      const badge = document.getElementById('muridSupaCountBadge');
+      if (badge) badge.innerText = `${(list || []).length} murid`;
+      tb.innerHTML = '';
+
+      if (!list || list.length === 0) {
+        tb.innerHTML = '<tr><td colspan="8" style="text-align:center; padding:20px; color:#94a3b8;">Tiada rekod murid dijumpai.</td></tr>';
+        return;
+      }
+
+      list.forEach((m, idx) => {
+        const kokoParts = [m.uniform, m.persatuan, m.sukan, m.rumah_sukan].filter(Boolean);
+        const kokoText = kokoParts.length ? kokoParts.join(' • ') : '-';
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${idx + 1}</td>
+          <td style="font-weight:700;">${m.nama_murid || '-'}</td>
+          <td>${m.tahun || '-'}</td>
+          <td>${m.kelas || '-'}</td>
+          <td>${m.agama || '-'}</td>
+          <td style="font-size:0.78rem; color:#cbd5e1; max-width:220px; white-space:normal;">${kokoText}</td>
+          <td>${m.jawatan || '-'}</td>
+          <td style="text-align:center; white-space:nowrap;">
+            <button type="button" class="btn-table-edit" onclick="openMuridSupaModal(${m.id})"><i class="fas fa-edit"></i> Edit</button>
+            <button type="button" class="btn-table-delete" onclick="handleDeleteMuridSupa(${m.id}, '${(m.nama_murid || '').replace(/'/g, "\\'")}')"><i class="fas fa-trash"></i> Padam</button>
+          </td>
+        `;
+        tb.appendChild(tr);
+      });
+    }
+
+    function fillMuridSelect(elId, opts, selectedVal = '') {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      el.innerHTML = '<option value="">-- Pilih --</option>' + (opts || []).map(o => `<option value="${o}">${o}</option>`).join('');
+      if (selectedVal) {
+        const matched = (opts || []).find(o => o.trim().toLowerCase() === selectedVal.trim().toLowerCase());
+        el.value = matched || selectedVal;
+      }
+    }
+
+    function openMuridSupaModal(id = null) {
+      document.getElementById('muridSupaForm').reset();
+      document.getElementById('msEditId').value = id || '';
+
+      const m = id ? allSupaMurid.find(x => x.id === id) : null;
+      document.getElementById('muridSupaModalTitle').innerText = m ? 'Kemaskini Data Murid' : 'Tambah Data Murid Baharu';
+
+      fillMuridSelect('msTahun', globalDropdownOptions.tahun, m ? m.tahun : '');
+      fillMuridSelect('msKelas', globalDropdownOptions.kelas, m ? m.kelas : '');
+      fillMuridSelect('msAgama', globalDropdownOptions.agama, m ? m.agama : '');
+      fillMuridSelect('msUniform', globalDropdownOptions.uniform, m ? m.uniform : '');
+      fillMuridSelect('msPersatuan', globalDropdownOptions.persatuan, m ? m.persatuan : '');
+      fillMuridSelect('msSukan', globalDropdownOptions.sukan, m ? m.sukan : '');
+      fillMuridSelect('msRumah', globalDropdownOptions.rumahSukan, m ? m.rumah_sukan : '');
+      fillMuridSelect('msBacaan', globalDropdownOptions.bacaan, m ? m.bacaan : '');
+      fillMuridSelect('msGuruTasmik', globalDropdownOptions.guruTasmik, m ? m.nama_guru_tasmik : '');
+
+      const dlJaw = document.getElementById('dlMsJawatan');
+      if (dlJaw) dlJaw.innerHTML = (globalDropdownOptions.jawatanMurid || []).map(j => `<option value="${j}">`).join('');
+
+      if (m) {
+        document.getElementById('msNama').value = m.nama_murid || '';
+        document.getElementById('msJawatan').value = m.jawatan || '';
+        document.getElementById('msMukaSurat').value = m.muka_surat || '';
+        document.getElementById('msCatatan').value = m.catatan || '';
+        document.getElementById('msGambar').value = m.gambar || '';
+      }
+      openModal('muridSupaModal');
+    }
+
+    async function handleMuridSupaSubmit(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btnSaveMuridSupa');
+      const editId = document.getElementById('msEditId').value;
+      const payload = {
+        nama_murid: document.getElementById('msNama').value.trim(),
+        tahun: document.getElementById('msTahun').value,
+        kelas: document.getElementById('msKelas').value,
+        agama: document.getElementById('msAgama').value,
+        jawatan: document.getElementById('msJawatan').value.trim(),
+        uniform: document.getElementById('msUniform').value,
+        persatuan: document.getElementById('msPersatuan').value,
+        sukan: document.getElementById('msSukan').value,
+        rumah_sukan: document.getElementById('msRumah').value,
+        bacaan: document.getElementById('msBacaan').value,
+        muka_surat: document.getElementById('msMukaSurat').value.trim(),
+        nama_guru_tasmik: document.getElementById('msGuruTasmik').value,
+        catatan: document.getElementById('msCatatan').value.trim(),
+        gambar: document.getElementById('msGambar').value.trim()
+      };
+
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Menyimpan...';
+      try {
+        const { data, error } = await window.supabaseClient.rpc('admin_upsert_murid', {
+          p_token: SemanesAuth.getToken(),
+          p_id: editId ? parseInt(editId, 10) : null,
+          p_data: payload
+        });
+        if (error) throw error;
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-save"></i> Simpan Data Murid';
+        if (data && data.success) {
+          showToast(editId ? 'Data murid berjaya dikemas kini!' : 'Murid baharu berjaya ditambah!');
+          closeModal('muridSupaModal');
+          fetchMuridSupa();
+        } else {
+          showToast((data && data.message) || 'Gagal menyimpan data murid.', true);
+        }
+      } catch (err) {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-save"></i> Simpan Data Murid';
+        showToast('Ralat: ' + (err.message || err), true);
+      }
+    }
+
+    async function handleDeleteMuridSupa(id, nama) {
+      if (!confirm(`Adakah anda pasti ingin memadam data murid "${nama}"?`)) return;
+      try {
+        const { data, error } = await window.supabaseClient.rpc('admin_delete_murid', {
+          p_token: SemanesAuth.getToken(),
+          p_id: id
+        });
+        if (error) throw error;
+        if (data && data.success) {
+          showToast('Data murid berjaya dipadam!');
+          fetchMuridSupa();
+        } else {
+          showToast((data && data.message) || 'Gagal memadam.', true);
+        }
+      } catch (err) {
+        showToast('Ralat: ' + (err.message || err), true);
+      }
+    }
 
     // ========================================================
     // PENGURUSAN DATA SEKOLAH, KURIKULUM, HEM & KOKURIKULUM
@@ -1138,6 +1505,19 @@
       }
     }
 
+    function switchDbTab(dbKey, btnEl) {
+      document.getElementById('dbSelector').value = dbKey;
+      document.querySelectorAll('.db-tab-btn').forEach(b => {
+        b.classList.remove('active');
+        b.setAttribute('aria-selected', 'false');
+      });
+      if (btnEl) {
+        btnEl.classList.add('active');
+        btnEl.setAttribute('aria-selected', 'true');
+      }
+      fetchCurrentSheetData(null);
+    }
+
     function handleDbChange() {
       fetchCurrentSheetData(null);
     }
@@ -1158,12 +1538,10 @@
         if (error) throw error;
 
         if (data.success) {
-          // Keluarkan 'Data Guru' daripada DB Sekolah (kerana sudah diurus di Supabase)
-          const visibleSheets = (dbKey === "db_sekolah")
-            ? (data.sheets || []).filter(s => s.toLowerCase().trim() !== "data guru")
-            : (data.sheets || []);
+          // Keluarkan helaian mod kolum (kerana sudah ada Seksyen 3 khas)
+          const visibleSheets = (data.sheets || []).filter(s => !COLUMN_WISE_SHEETS.includes(s.toLowerCase().trim()));
 
-          if (dbKey === "db_sekolah" && (data.currentSheet || "").toLowerCase().trim() === "data guru" && visibleSheets.length > 0) {
+          if (COLUMN_WISE_SHEETS.includes((data.currentSheet || "").toLowerCase().trim()) && visibleSheets.length > 0) {
             return fetchCurrentSheetData(visibleSheets[0]);
           }
 
@@ -1188,20 +1566,6 @@
 
           const modeIndicator = document.getElementById('modeIndicator');
           const btnAddRow = document.getElementById('btnAddRowBtn');
-          const btnNaikTahun = document.getElementById('btnNaikTahun');
-          const btnUploadCSVMurid = document.getElementById('btnUploadCSVMurid');
-
-          // Kawal paparan Filter Khas Data Murid & Butang Khas
-          const isDataMurid = (dbKey === "db_sekolah" && cleanSheetName === "data murid");
-          setupMuridFilters(isDataMurid);
-
-          if (isDataMurid) {
-            btnNaikTahun.style.display = 'inline-flex';
-            btnUploadCSVMurid.style.display = 'inline-flex';
-          } else {
-            btnNaikTahun.style.display = 'none';
-            btnUploadCSVMurid.style.display = 'none';
-          }
 
           if (isColumnWise) {
             modeIndicator.innerHTML = '<i class="fas fa-columns"></i> Mod Kolum (Column-wise)';
@@ -1717,7 +2081,7 @@
 
         if (result && result.success) {
           alert(result.message || "Naik tahun murid berjaya diproses!");
-          fetchCurrentSheetData("Data Murid");
+          fetchMuridSupa();
         } else {
           showToast("Ralat: " + ((result && result.message) || "Gagal"), true);
         }
@@ -1833,7 +2197,7 @@
           if (result && result.success) {
             alert(result.message || `Berjaya memuat naik ${mappedRows.length} rekod murid!`);
             closeModal('csvMuridModal');
-            fetchCurrentSheetData("Data Murid");
+            fetchMuridSupa();
           } else {
             showToast("Ralat muat naik CSV: " + ((result && result.message) || "Gagal"), true);
           }
