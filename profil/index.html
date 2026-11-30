@@ -887,7 +887,7 @@
         // Avatar: Gambar atau Inisial
         let avatarHtml = '';
         if (m.gambar && (m.gambar.startsWith('http') || m.gambar.startsWith('data:image'))) {
-          avatarHtml = `<img src="${m.gambar}" alt="${m.nama}" loading="lazy">`;
+          avatarHtml = `<img src="${SemanesDrive.formatThumbnail(m.gambar, 'w300')}" alt="${m.nama}" loading="lazy">`;
         } else {
           const initials = m.nama.split(' ').map(n => n[0]).slice(0, 2).join('');
           avatarHtml = `<div class="avatar-initials">${initials}</div>`;
@@ -999,7 +999,7 @@
       // Paparan Gambar Murid di Tengah Atas
       const photoBox = document.getElementById('mPhotoContainer');
       if (m.gambar && (m.gambar.startsWith('http') || m.gambar.startsWith('data:image'))) {
-        photoBox.innerHTML = `<img src="${m.gambar}" alt="${m.nama}">`;
+        photoBox.innerHTML = `<img src="${SemanesDrive.formatThumbnail(m.gambar, 'w300')}" alt="${m.nama}">`;
       } else {
         photoBox.innerHTML = `<div class="print-photo-placeholder">Tiada Gambar</div>`;
       }
