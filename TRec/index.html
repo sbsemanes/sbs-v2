@@ -819,7 +819,7 @@
         if (error) throw error;
 
         if (data.success) {
-          allStudents = data.murid;
+          allStudents = (data.murid || []).filter(m => (m.agama || '').trim().toLowerCase() === 'islam');
           dropdownData = data.dropdown || {};
           try {
             const gpiList = await SemanesGuru.getGuruTasmikNames();
