@@ -531,6 +531,7 @@
 
     function formatIconUrl(url) {
       if (!url) return '';
+      if (window.SemanesDrive) return window.SemanesDrive.formatThumbnail(url, 'w200');
       if (url.includes('drive.google.com')) {
         return url.replace(/sz=w\d+/, 'sz=w200');
       }
