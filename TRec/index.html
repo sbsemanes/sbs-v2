@@ -633,11 +633,14 @@
         <button class="close-modal-btn" onclick="closeModal('tasmikModal')">&times;</button>
       </div>
 
-      <!-- PENGURUSAN FOTO KAMERA -->
+      <!-- PENGURUSAN FOTO KAMERA (BERSEPADU DENGAN DATA MURID) -->
       <div class="photo-section">
         <img id="mImgPreview" src="https://via.placeholder.com/150?text=Tiada+Gambar" class="preview-photo" alt="Foto Murid">
+        <div id="mPhotoStatusBadge" style="display:none; font-size:0.78rem; color:#065f46; background:#dcfce7; border:1px solid #86efac; padding:4px 10px; border-radius:20px; font-weight:600;">
+          <i class="fas fa-check-circle"></i> Foto murid sudah ada (disegerakkan dengan Data Murid)
+        </div>
         <input type="file" id="cameraFileInput" accept="image/*" capture="environment" style="display:none;" onchange="handleFileSelect(event)">
-        <button type="button" class="btn-camera" onclick="document.getElementById('cameraFileInput').click()">
+        <button type="button" id="btnCameraUpload" class="btn-camera" onclick="document.getElementById('cameraFileInput').click()">
           <i class="fas fa-camera"></i> Ambil / Muat Naik Foto
         </button>
       </div>
@@ -965,7 +968,7 @@
         const card = document.createElement('div');
         card.className = 'student-card';
 
-        const imgSrc = m.gambar || 'https://via.placeholder.com/150?text=Murid';
+        const imgSrc = m.gambar ? SemanesDrive.formatThumbnail(m.gambar, 'w300') : 'https://via.placeholder.com/150?text=Murid';
         const bacaanStr = m.bacaan || '<span style="color:#94a3b8;">Belum Ditentukan</span>';
         const mksStr = m.mukaSurat || '-';
         const guruStr = m.guruTasmik || '<span style="color:#e11d48;">Belum Diagihkan</span>';
@@ -1189,7 +1192,10 @@
       document.getElementById('mStudentName').innerText = `${student.nama} (${student.tahun} ${student.kelas})`;
       document.getElementById('mMukaSurat').value = student.mukaSurat || '';
       document.getElementById('mCatatan').value = student.catatan || '';
-      document.getElementById('mImgPreview').src = student.gambar || 'https://via.placeholder.com/150?text=Tiada+Gambar';
+      const hasPhoto = !!(student.gambar && student.gambar.trim() !== '');
+      document.getElementById('mImgPreview').src = hasPhoto ? SemanesDrive.formatThumbnail(student.gambar, 'w300') : 'https://via.placeholder.com/150?text=Tiada+Gambar';
+      document.getElementById('mPhotoStatusBadge').style.display = hasPhoto ? 'inline-block' : 'none';
+      document.getElementById('btnCameraUpload').style.display = hasPhoto ? 'none' : 'inline-flex';
 
       const mBacaan = document.getElementById('mBacaan');
       mBacaan.innerHTML = '<option value="">-- Pilih Bacaan --</option>';
@@ -1262,6 +1268,12 @@
       btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Menyimpan...';
 
       try {
+        let finalImgUrl = null;
+        if (capturedBase64 && capturedBase64.startsWith('data:image')) {
+          btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Memuat naik foto ke Drive...';
+          finalImgUrl = await SemanesDrive.uploadDataUrlToDrive(capturedBase64, `murid_${rowIndex}.jpg`, 'foto_murid');
+        }
+
         const { data: result, error } = await window.supabaseClient.rpc('update_tasmik_murid', {
           p_token: SemanesAuth.getToken(),
           p_id: rowIndex,
@@ -1269,7 +1281,7 @@
           p_muka_surat: mukaSurat,
           p_guru_tasmik: guruTasmik,
           p_catatan: catatan,
-          p_gambar: capturedBase64 || null
+          p_gambar: finalImgUrl
         });
         if (error) throw error;
         btn.disabled = false;
@@ -1285,7 +1297,7 @@
             target.mukaSurat = mukaSurat;
             target.guruTasmik = guruTasmik;
             target.catatan = catatan;
-            if (capturedBase64) target.gambar = capturedBase64;
+            if (finalImgUrl) target.gambar = finalImgUrl;
             const now = new Date();
             target.tarikhKemaskini = `${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth()+1).padStart(2, '0')}/${now.getFullYear()} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
           }
