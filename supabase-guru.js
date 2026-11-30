@@ -5,7 +5,7 @@ const SUPABASE_URL = "https://kqazvoakxecweipweeyt.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_WrkFIV_2YN_gwFGzDmwCZQ_6mzTeCFC";
 
 // Pilihan: URL Google Apps Script khas untuk muat naik fail/gambar ke Google Drive sahaja (bukan pangkalan data)
-window.SEMANES_DRIVE_UPLOAD_URL = "";
+window.SEMANES_DRIVE_UPLOAD_URL = "https://script.google.com/macros/s/AKfycbyIviikJjzDv3M21rA3NGI-o992_kUj676IL_Lr0RjAlknKShbMAwThr34hwo-Sbqvkyg/exec";
 
 window.supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
