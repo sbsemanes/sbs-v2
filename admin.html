@@ -1007,8 +1007,10 @@
       }
       list.forEach((g, idx) => {
         const isAdm = (g.peranan || "").toLowerCase() === "admin";
-        const loginBadge = g.ada_login
-          ? `<span class="hash-code"><i class="fas fa-lock" style="color:#34d399; margin-right:4px;"></i>${g.username_hash_ringkas}</span>`
+        const hasLogin = !!(g.ada_login || (g.username && g.username.trim() !== ''));
+        const loginLabel = g.username_hash_ringkas || g.username || 'Aktif';
+        const loginBadge = hasLogin
+          ? `<span class="hash-code"><i class="fas fa-lock" style="color:#34d399; margin-right:4px;"></i>${loginLabel}</span>`
           : `<span class="badge-no-login">Tiada Akaun Login</span>`;
         const kokoParts = [g.uniform, g.persatuan, g.sukan, g.rumah_sukan].filter(Boolean);
         const kokoText = kokoParts.length ? kokoParts.join(' • ') : '-';
