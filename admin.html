@@ -517,6 +517,9 @@
         </div>
         <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
           <input type="text" id="searchGuruSupaInput" class="search-box" style="width:220px; padding:8px 12px;" placeholder="Cari nama / jawatan guru..." oninput="filterGuruSupaTable()">
+          <button type="button" class="btn-action-amber" onclick="openCSVGuruModal()">
+            <i class="fas fa-file-csv"></i> Muat Naik CSV Guru
+          </button>
           <button type="button" class="btn-action-green" onclick="openGuruSupaModal()">
             <i class="fas fa-user-plus"></i> Tambah Guru
           </button>
@@ -768,6 +771,28 @@
       <div class="form-actions" style="margin-top:20px;">
         <button type="button" class="btn-secondary" onclick="closeModal('csvMuridModal')">Batal</button>
         <button type="button" id="btnProsesCSV" class="btn-action-green" onclick="handleProcessCSV()"><i class="fas fa-upload"></i> Proses & Muat Naik</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL MUAT NAIK CSV DATA GURU -->
+  <div class="modal-overlay" id="csvGuruModal">
+    <div class="modal-box" style="max-width:560px; border-color:var(--neon-amber);">
+      <div class="modal-header">
+        <div class="modal-title"><i class="fas fa-file-csv" style="color:var(--neon-amber); margin-right:8px;"></i>Muat Naik CSV Data Guru</div>
+        <button class="close-modal-btn" onclick="closeModal('csvGuruModal')">×</button>
+      </div>
+      <div style="font-size:0.83rem; color:var(--text-muted); margin-bottom:14px; line-height:1.5;">
+        Pilih fail CSV (kolum seperti <b>NAMA GURU, JAWATAN, PERANAN, USERNAME, PASSWORD, UNIFORM, PERSATUAN, SUKAN, RUMAH SUKAN, GAMBAR</b>).<br>
+        Jika <b>Nama Guru</b> sudah wujud, sistem akan <b>mengemaskini data terkini</b> daripada fail CSV tanpa memadam medan yang dikosongkan.
+      </div>
+      <div class="form-group">
+        <label class="form-label">Pilih Fail CSV Guru:</label>
+        <input type="file" id="csvGuruFileInput" class="form-control" accept=".csv" required>
+      </div>
+      <div class="form-actions" style="margin-top:20px;">
+        <button type="button" class="btn-secondary" onclick="closeModal('csvGuruModal')">Batal</button>
+        <button type="button" id="btnProsesCSVGuru" class="btn-action-amber" onclick="handleProcessCSVGuru()"><i class="fas fa-upload"></i> Proses & Muat Naik</button>
       </div>
     </div>
   </div>
@@ -2247,6 +2272,116 @@
           btn.disabled = false;
           btn.innerHTML = '<i class="fas fa-upload"></i> Proses & Muat Naik';
           showToast("Ralat pemprosesan: " + err.toString(), true);
+        }
+      };
+
+      reader.onerror = function() {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-upload"></i> Proses & Muat Naik';
+        showToast("Gagal membaca fail CSV.", true);
+      };
+
+      reader.readAsText(file);
+    }
+
+    // ========================================================
+    // MUAT NAIK CSV DATA GURU (KEMASKINI JIKA NAMA SUDAH ADA)
+    // ========================================================
+    function openCSVGuruModal() {
+      document.getElementById('csvGuruFileInput').value = '';
+      openModal('csvGuruModal');
+    }
+
+    async function handleProcessCSVGuru() {
+      const fileInput = document.getElementById('csvGuruFileInput');
+      const file = fileInput.files[0];
+      if (!file) {
+        showToast("Sila pilih fail CSV guru terlebih dahulu.", true);
+        return;
+      }
+
+      const btn = document.getElementById('btnProsesCSVGuru');
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Membaca Fail...';
+
+      const reader = new FileReader();
+      reader.onload = async function(e) {
+        try {
+          const parsedRows = parseCSV(e.target.result);
+          if (!parsedRows || parsedRows.length <= 1) {
+            showToast("Fail CSV kosong atau format tidak sah.", true);
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-upload"></i> Proses & Muat Naik';
+            return;
+          }
+
+          const csvHeaders = parsedRows[0].map(h => (h || '').toUpperCase().trim());
+          const dataRows = parsedRows.slice(1).filter(r => r.some(c => (c || '').trim() !== ''));
+          let added = 0, updated = 0, failed = 0;
+
+          for (let idx = 0; idx < dataRows.length; idx++) {
+            const r = dataRows[idx];
+            btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Memproses ${idx + 1} / ${dataRows.length}...`;
+
+            const parsed = {};
+            csvHeaders.forEach((hu, i) => {
+              const v = (r[i] || '').trim();
+              if (!v) return;
+              if (hu.includes('NAMA GURU') || hu === 'NAMA') parsed.nama_guru = v;
+              else if (hu.includes('JAWATAN')) parsed.jawatan = v;
+              else if (hu.includes('PERANAN') || hu === 'ROLE') parsed.peranan = v;
+              else if (hu === 'USERNAME' || hu.includes('ID PENGGUNA')) parsed.username = v;
+              else if (hu === 'PASSWORD' || hu.includes('KATA LALUAN')) parsed.password = v;
+              else if (hu.includes('UNIFORM')) parsed.uniform = v;
+              else if (hu.includes('PERSATUAN') || hu.includes('KELAB')) parsed.persatuan = v;
+              else if (hu.includes('SUKAN') && !hu.includes('RUMAH')) parsed.sukan = v;
+              else if (hu.includes('RUMAH')) parsed.rumah_sukan = v;
+              else if (hu.includes('GAMBAR') || hu.includes('FOTO')) parsed.gambar = v;
+            });
+
+            if (!parsed.nama_guru) { failed++; continue; }
+
+            const existing = allSupaGuru.find(
+              g => (g.nama_guru || '').trim().toLowerCase() === parsed.nama_guru.trim().toLowerCase()
+            );
+
+            const payload = {
+              nama_guru: parsed.nama_guru,
+              jawatan: parsed.jawatan || (existing ? existing.jawatan : '') || '',
+              peranan: parsed.peranan || (existing ? existing.peranan : 'Guru') || 'Guru',
+              username: parsed.username || '',
+              password: parsed.password || '',
+              uniform: parsed.uniform || (existing ? existing.uniform : '') || '',
+              persatuan: parsed.persatuan || (existing ? existing.persatuan : '') || '',
+              sukan: parsed.sukan || (existing ? existing.sukan : '') || '',
+              rumah_sukan: parsed.rumah_sukan || (existing ? existing.rumah_sukan : '') || '',
+              gambar: parsed.gambar || (existing ? existing.gambar : '') || ''
+            };
+
+            const { data: res, error } = await window.supabaseClient.rpc('admin_upsert_guru', {
+              p_token: SemanesAuth.getToken(),
+              p_id: existing ? existing.id : null,
+              p_data: payload
+            });
+
+            if (error || !res || res.success === false) {
+              failed++;
+            } else if (existing) {
+              updated++;
+            } else {
+              added++;
+            }
+          }
+
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fas fa-upload"></i> Proses & Muat Naik';
+          closeModal('csvGuruModal');
+          fetchGuruSupa();
+          alert(`Muat naik CSV Guru selesai!\n\n- Ditambah baharu: ${added}\n- Dikemas kini (nama sedia ada): ${updated}\n- Gagal / diabaikan: ${failed}`);
+        } catch (err) {
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fas fa-upload"></i> Proses & Muat Naik';
+          showToast("Ralat pemprosesan CSV guru: " + (err.message || err.toString()), true);
         }
       };
 
