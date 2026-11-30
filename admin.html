@@ -1149,14 +1149,40 @@
       const tb = document.getElementById('muridSupaTableBody');
       tb.innerHTML = '<tr><td colspan="8" style="text-align:center; padding:24px; color:#94a3b8;"><i class="fas fa-spinner fa-spin"></i> Memuatkan data murid...</td></tr>';
       try {
-        const { data, error } = await window.supabaseClient
-          .from('data_murid')
-          .select('*')
-          .order('tahun', { ascending: true })
-          .order('kelas', { ascending: true })
-          .order('nama_murid', { ascending: true });
+        const { data, error } = await window.supabaseClient.rpc('admin_get_table_data', {
+          p_token: SemanesAuth.getToken(),
+          p_db_key: 'db_sekolah',
+          p_sheet_name: 'Data Murid'
+        });
         if (error) throw error;
-        allSupaMurid = data || [];
+        if (!data || !data.success) throw new Error((data && data.message) || 'Gagal memuatkan data murid.');
+
+        if (data.dropdownOptions) {
+          globalDropdownOptions = Object.assign(globalDropdownOptions, data.dropdownOptions);
+        }
+
+        const headers = (data.headers || []).map(h => (h || '').toUpperCase().trim());
+        const idxOf = (name) => headers.indexOf(name);
+        allSupaMurid = (data.rows || []).map(r => {
+          const v = r.values || [];
+          return {
+            id: r.rowIndex,
+            nama_murid: v[idxOf('NAMA MURID')] || '',
+            tahun: v[idxOf('TAHUN')] || '',
+            kelas: v[idxOf('KELAS')] || '',
+            agama: v[idxOf('AGAMA')] || '',
+            uniform: v[idxOf('UNIFORM')] || '',
+            persatuan: v[idxOf('PERSATUAN')] || '',
+            sukan: v[idxOf('SUKAN')] || '',
+            rumah_sukan: v[idxOf('RUMAH SUKAN')] || '',
+            jawatan: v[idxOf('JAWATAN')] || '',
+            gambar: v[idxOf('GAMBAR')] || '',
+            bacaan: v[idxOf('BACAAN')] || '',
+            muka_surat: v[idxOf('MUKA SURAT')] || '',
+            nama_guru_tasmik: v[idxOf('NAMA GURU TASMIK')] || '',
+            catatan: v[idxOf('CATATAN')] || ''
+          };
+        });
         populateMuridSupaFilterDropdowns();
         filterMuridSupaTable();
       } catch (err) {
@@ -1360,28 +1386,42 @@
       loadRefPilihan();
     }
 
+    const REF_KAT_MAP = {
+      data_sekolah: { dbKey: 'db_sekolah', sheetName: 'Data Sekolah' },
+      data_kurikulum: { dbKey: 'kurikulum', sheetName: 'Data Kurikulum' },
+      data_hem: { dbKey: 'hem', sheetName: 'Data HEM' },
+      data_koko: { dbKey: 'kokurikulum', sheetName: 'Data KOKO' }
+    };
+
     async function loadRefPilihan() {
       const container = document.getElementById('refGridContainer');
       container.innerHTML = '<div style="color:var(--text-muted); padding:20px;"><i class="fas fa-spinner fa-spin"></i> Memuatkan data pilihan...</div>';
       try {
-        const { data, error } = await window.supabaseClient
-          .from('tetapan_pilihan')
-          .select('nama_kolum, nilai')
-          .eq('kategori_db', activeRefKategori)
-          .order('susunan', { ascending: true })
-          .order('id', { ascending: true });
+        const cfg = REF_KAT_MAP[activeRefKategori];
+        const { data, error } = await window.supabaseClient.rpc('admin_get_table_data', {
+          p_token: SemanesAuth.getToken(),
+          p_db_key: cfg.dbKey,
+          p_sheet_name: cfg.sheetName
+        });
         if (error) throw error;
+        if (!data || !data.success) throw new Error((data && data.message) || 'Gagal memuatkan data pilihan.');
 
         refColumnMap = {};
         (STANDARD_REF_COLUMNS[activeRefKategori] || []).forEach(col => {
           refColumnMap[col] = [];
         });
-        (data || []).forEach(row => {
-          const col = (row.nama_kolum || '').trim();
-          const val = (row.nilai || '').trim();
+
+        const headers = data.headers || [];
+        headers.forEach((h, colIdx) => {
+          const col = (h || '').trim();
           if (!col) return;
           if (!refColumnMap[col]) refColumnMap[col] = [];
-          if (val) refColumnMap[col].push(val);
+          (data.rows || []).forEach(r => {
+            const val = ((r.values && r.values[colIdx]) || '').toString().trim();
+            if (val && !refColumnMap[col].includes(val)) {
+              refColumnMap[col].push(val);
+            }
+          });
         });
         renderRefGrid();
       } catch (err) {
