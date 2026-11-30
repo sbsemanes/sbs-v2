@@ -400,6 +400,46 @@
     }
     @media (max-width: 600px) { .guru-form-grid { grid-template-columns: 1fr; } }
 
+    /* Seksyen Pengurusan Data Pilihan / Dropdown */
+    .ref-pilihan-card {
+      background: linear-gradient(145deg, rgba(168, 85, 247, 0.08), rgba(15, 23, 42, 0.94));
+      border: 1px solid rgba(168, 85, 247, 0.32);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 24px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    }
+    .ref-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 14px 0 16px;
+    }
+    .ref-tab-btn {
+      background: rgba(15, 23, 42, 0.85);
+      color: var(--text-muted);
+      border: 1px solid var(--border-slate);
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: 0.2s;
+    }
+    .ref-tab-btn:hover {
+      border-color: #a855f7;
+      color: #ffffff;
+    }
+    .ref-tab-btn.active {
+      background: linear-gradient(135deg, #9333ea, #3b82f6);
+      color: #ffffff;
+      border-color: transparent;
+      box-shadow: 0 4px 14px rgba(147, 51, 234, 0.35);
+    }
+
   </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./supabase-guru.js"></script>
@@ -458,6 +498,46 @@
             <tr><td colspan="7" style="text-align:center; padding:24px; color:var(--text-muted);"><i class="fas fa-spinner fa-spin"></i> Memuatkan data guru dari pangkalan data...</td></tr>
           </tbody>
         </table>
+      </div>
+    </section>
+
+    <!-- SEKSYEN 2: PENGURUSAN DATA SEKOLAH, KURIKULUM, HEM & KOKURIKULUM (DROPDOWN SISTEM) -->
+    <section class="ref-pilihan-card" id="refPilihanSection">
+      <div class="supabase-guru-header" style="margin-bottom:8px;">
+        <div>
+          <span class="header-badge" style="background:rgba(168,85,247,0.18); color:#d8b4fe; margin-bottom:4px;">
+            <i class="fas fa-sliders-h"></i> TETAPAN DROPDOWN & PILIHAN SISTEM
+          </span>
+          <h2 style="font-size:1.15rem; font-weight:800; color:#ffffff;">Pengurusan Data Sekolah, Kurikulum, HEM & Kokurikulum</h2>
+          <p style="font-size:0.8rem; color:var(--text-muted); margin-top:2px;">
+            Semua pilihan dropdown dalam sistem (Tahun, Kelas, Panitia, Unit HEM, Unit KOKO, Jawatan, Bilik Khas, dll.) diuruskan terus di sini.
+          </p>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <input type="text" id="refSearchInput" class="search-box" style="width:220px; padding:8px 12px;" placeholder="Cari kolum atau nilai..." oninput="renderRefGrid()">
+          <button type="button" class="btn-action-primary" onclick="openAddRefColModal()">
+            <i class="fas fa-plus-circle"></i> Tambah Kolum
+          </button>
+        </div>
+      </div>
+
+      <div class="ref-tabs" role="tablist" aria-label="Kategori Data Pilihan">
+        <button type="button" role="tab" aria-selected="true" class="ref-tab-btn active" data-kat="data_sekolah" onclick="switchRefTab('data_sekolah', this)">
+          <i class="fas fa-school"></i> 1. Data Sekolah
+        </button>
+        <button type="button" role="tab" aria-selected="false" class="ref-tab-btn" data-kat="data_kurikulum" onclick="switchRefTab('data_kurikulum', this)">
+          <i class="fas fa-book-open"></i> 2. Data Kurikulum
+        </button>
+        <button type="button" role="tab" aria-selected="false" class="ref-tab-btn" data-kat="data_hem" onclick="switchRefTab('data_hem', this)">
+          <i class="fas fa-user-shield"></i> 3. Data HEM
+        </button>
+        <button type="button" role="tab" aria-selected="false" class="ref-tab-btn" data-kat="data_koko" onclick="switchRefTab('data_koko', this)">
+          <i class="fas fa-medal"></i> 4. Data Kokurikulum
+        </button>
+      </div>
+
+      <div id="refGridContainer" class="column-wise-grid" style="display:grid;">
+        <div style="color:var(--text-muted); padding:20px;"><i class="fas fa-spinner fa-spin"></i> Memuatkan data pilihan...</div>
       </div>
     </section>
 
@@ -882,8 +962,181 @@
       activeUser = verified;
       document.getElementById('adminName').innerText = `${activeUser.nama} (Admin)`;
       fetchGuruSupa();
+      loadRefPilihan();
       fetchCurrentSheetData();
     });
+
+    // ========================================================
+    // PENGURUSAN DATA SEKOLAH, KURIKULUM, HEM & KOKURIKULUM
+    // ========================================================
+    const STANDARD_REF_COLUMNS = {
+      data_sekolah: ['Tahun', 'Kelas', 'Agama', 'Bacaan', 'Bilik Khas', 'Jawatan Murid', 'Minggu Persekolahan', 'Peringkat', 'Sesi', 'Sesi Persekolahan'],
+      data_kurikulum: ['Panitia', 'Unit Kurikulum', 'Nama Fail', 'Kandungan Fail'],
+      data_hem: ['UNIT', 'Jawatankuasa Kelas', 'KUMPULAN GURU BERTUGAS', 'KPI', 'Kategori / Keterangan'],
+      data_koko: ['Uniform', 'Persatuan', 'Sukan', 'Rumah Sukan', 'JAWATAN', 'PERINGKAT', 'PENCAPAIAN', 'SIVIK']
+    };
+
+    let activeRefKategori = 'data_sekolah';
+    let refColumnMap = {};
+
+    function switchRefTab(kat, btnEl) {
+      activeRefKategori = kat;
+      document.querySelectorAll('.ref-tab-btn').forEach(b => {
+        b.classList.remove('active');
+        b.setAttribute('aria-selected', 'false');
+      });
+      if (btnEl) {
+        btnEl.classList.add('active');
+        btnEl.setAttribute('aria-selected', 'true');
+      }
+      document.getElementById('refSearchInput').value = '';
+      loadRefPilihan();
+    }
+
+    async function loadRefPilihan() {
+      const container = document.getElementById('refGridContainer');
+      container.innerHTML = '<div style="color:var(--text-muted); padding:20px;"><i class="fas fa-spinner fa-spin"></i> Memuatkan data pilihan...</div>';
+      try {
+        const { data, error } = await window.supabaseClient
+          .from('tetapan_pilihan')
+          .select('nama_kolum, nilai')
+          .eq('kategori_db', activeRefKategori)
+          .order('susunan', { ascending: true })
+          .order('id', { ascending: true });
+        if (error) throw error;
+
+        refColumnMap = {};
+        (STANDARD_REF_COLUMNS[activeRefKategori] || []).forEach(col => {
+          refColumnMap[col] = [];
+        });
+        (data || []).forEach(row => {
+          const col = (row.nama_kolum || '').trim();
+          const val = (row.nilai || '').trim();
+          if (!col) return;
+          if (!refColumnMap[col]) refColumnMap[col] = [];
+          if (val) refColumnMap[col].push(val);
+        });
+        renderRefGrid();
+      } catch (err) {
+        container.innerHTML = `<div style="color:#ef4444; padding:20px;">Gagal memuatkan data pilihan: ${err.message || err}</div>`;
+      }
+    }
+
+    function renderRefGrid() {
+      const container = document.getElementById('refGridContainer');
+      const q = (document.getElementById('refSearchInput').value || '').trim().toLowerCase();
+      container.innerHTML = '';
+
+      const colNames = Object.keys(refColumnMap);
+      if (colNames.length === 0) {
+        container.innerHTML = '<div style="color:#94a3b8; padding:20px;">Tiada kolum dalam kategori ini.</div>';
+        return;
+      }
+
+      colNames.forEach((colName, cIdx) => {
+        const allItems = refColumnMap[colName] || [];
+        const colMatch = !q || colName.toLowerCase().includes(q);
+        const displayItems = colMatch ? allItems : allItems.filter(v => v.toLowerCase().includes(q));
+        if (q && !colMatch && displayItems.length === 0) return;
+
+        let itemsHtml = '';
+        if (displayItems.length === 0) {
+          itemsHtml = '<div style="color:#64748b; font-size:0.8rem; text-align:center; padding:15px;">Tiada item lagi.</div>';
+        } else {
+          displayItems.forEach(item => {
+            const realIdx = allItems.indexOf(item);
+            itemsHtml += `
+              <div class="column-item-row">
+                <span class="column-item-text">${item}</span>
+                <div style="white-space:nowrap;">
+                  <button type="button" class="btn-table-edit" onclick="openEditRefItem(${cIdx}, ${realIdx})" title="Edit"><i class="fas fa-edit"></i></button>
+                  <button type="button" class="btn-table-delete" onclick="deleteRefItem(${cIdx}, ${realIdx})" title="Padam"><i class="fas fa-trash"></i></button>
+                </div>
+              </div>
+            `;
+          });
+        }
+
+        const card = document.createElement('div');
+        card.className = 'column-card';
+        card.innerHTML = `
+          <div class="column-card-header">
+            <span class="column-title" title="${colName}">${colName}</span>
+            <span style="font-size:0.75rem; background:#1e293b; padding:2px 8px; border-radius:10px; color:var(--text-muted);">
+              ${allItems.length} item
+            </span>
+          </div>
+          <div class="column-items-list">${itemsHtml}</div>
+          <div class="column-add-box">
+            <input type="text" id="refAddInput_${cIdx}" class="input-col-add" placeholder="Tambah nilai baharu..." onkeydown="if(event.key==='Enter'){event.preventDefault();addRefItem(${cIdx});}">
+            <button type="button" class="btn-col-add" onclick="addRefItem(${cIdx})" title="Tambah"><i class="fas fa-plus"></i></button>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    async function addRefItem(cIdx) {
+      const colName = Object.keys(refColumnMap)[cIdx];
+      const inp = document.getElementById(`refAddInput_${cIdx}`);
+      const val = (inp.value || '').trim();
+      if (!val) { showToast('Sila masukkan nilai item.', true); return; }
+      refColumnMap[colName].push(val);
+      inp.value = '';
+      renderRefGrid();
+      await syncRefColToSupabase(colName);
+    }
+
+    function openEditRefItem(cIdx, itemIdx) {
+      const colName = Object.keys(refColumnMap)[cIdx];
+      const currentVal = refColumnMap[colName][itemIdx];
+      const updated = prompt(`Kemaskini item dalam "${colName}":`, currentVal);
+      if (updated === null) return;
+      const trimmed = updated.trim();
+      if (!trimmed) { showToast('Nilai tidak boleh kosong.', true); return; }
+      refColumnMap[colName][itemIdx] = trimmed;
+      renderRefGrid();
+      syncRefColToSupabase(colName);
+    }
+
+    async function deleteRefItem(cIdx, itemIdx) {
+      const colName = Object.keys(refColumnMap)[cIdx];
+      const itemVal = refColumnMap[colName][itemIdx];
+      if (!confirm(`Padam "${itemVal}" daripada "${colName}"?`)) return;
+      refColumnMap[colName].splice(itemIdx, 1);
+      renderRefGrid();
+      await syncRefColToSupabase(colName);
+    }
+
+    function openAddRefColModal() {
+      const namaKolum = prompt('Masukkan nama kolum/kategori dropdown baharu:');
+      if (!namaKolum || !namaKolum.trim()) return;
+      const clean = namaKolum.trim();
+      if (refColumnMap[clean]) { showToast('Kolum tersebut sudah wujud.', true); return; }
+      refColumnMap[clean] = [];
+      renderRefGrid();
+      showToast(`Kolum "${clean}" ditambah. Sila masukkan item pertama untuk menyimpannya.`);
+    }
+
+    async function syncRefColToSupabase(colName) {
+      try {
+        const { data: result, error } = await window.supabaseClient.rpc('admin_sync_pilihan', {
+          p_token: SemanesAuth.getToken(),
+          p_kategori_db: activeRefKategori,
+          p_nama_kolum: colName,
+          p_items: refColumnMap[colName] || []
+        });
+        if (error) throw error;
+        if (!result || result.success !== false) {
+          showToast(`"${colName}" berjaya dikemas kini!`);
+          fetchCurrentSheetData();
+        } else {
+          showToast('Ralat kemaskini: ' + (result.message || 'Gagal'), true);
+        }
+      } catch (err) {
+        showToast('Ralat sambungan pelayan: ' + (err.message || err.toString()), true);
+      }
+    }
 
     function handleDbChange() {
       fetchCurrentSheetData(null);
