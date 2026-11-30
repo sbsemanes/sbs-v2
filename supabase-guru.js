@@ -97,7 +97,7 @@ window.SemanesAuth = {
     if (token) {
       try {
         await window.supabaseClient.rpc("logout_guru", { p_token: token });
-      } catch (e) {}
+      } catch (e) { }
     }
     this.clearSession();
     window.location.href = loginPath;
@@ -187,5 +187,24 @@ window.SemanesDrive = {
       return fileData.dataUrl;
     }
     throw new Error("Sila masukkan pautan Google Drive, atau tetapkan SEMANES_DRIVE_UPLOAD_URL untuk muat naik fail terus ke Drive.");
+  },
+
+  async uploadDataUrlToDrive(dataUrl, fileName = "foto.jpg", folderTag = "foto_murid") {
+    if (!dataUrl || !dataUrl.startsWith("data:")) return dataUrl;
+    if (!window.SEMANES_DRIVE_UPLOAD_URL) return dataUrl;
+    const match = dataUrl.match(/^data:([^;]+);base64,(.+)$/);
+    if (!match) return dataUrl;
+    const res = await fetch(window.SEMANES_DRIVE_UPLOAD_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({
+        action: "upload_drive",
+        folder: folderTag,
+        file: { name: fileName, type: match[1], base64: match[2] }
+      })
+    });
+    const json = await res.json();
+    if (json && json.success && json.url) return json.url;
+    throw new Error((json && json.message) || "Gagal memuat naik gambar ke Google Drive.");
   }
 };
