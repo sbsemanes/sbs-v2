@@ -1747,6 +1747,7 @@
       const imgBox = document.getElementById('rptImagesContainer');
       imgBox.innerHTML = '';
       const rawImgs = [item.gambar1, item.gambar2, item.gambar3].filter(g => g && g.startsWith('http'));
+      const rawImgs = [item.gambar1, item.gambar2, item.gambar3].filter(g => g && (g.startsWith('http') || g.startsWith('data:image')));
 
       if (rawImgs.length === 0) {
         imgBox.innerHTML = '<p style="font-size:0.8rem; color:#666;">Tiada rakaman gambar dilampirkan.</p>';
