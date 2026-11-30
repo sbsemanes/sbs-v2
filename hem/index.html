@@ -2782,7 +2782,7 @@
 
       const imgBox = document.getElementById('rptImagesContainer');
       imgBox.innerHTML = '';
-      const imgs = [item.gambar1, item.gambar2, item.gambar3].filter(g => g && g.startsWith('http'));
+      const imgs = [item.gambar1, item.gambar2, item.gambar3].filter(g => g && (g.startsWith('http') || g.startsWith('data:image')));
 
       if (imgs.length > 0) {
         document.getElementById('rptImagesWrap').style.display = 'block';
