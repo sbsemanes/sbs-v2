@@ -2844,7 +2844,7 @@
     function renderReportImages(imgs) {
       const imgBox = document.getElementById('rptImagesContainer');
       imgBox.innerHTML = '';
-      const valid = (imgs || []).filter(g => g && g.startsWith('http'));
+      const valid = (imgs || []).filter(g => g && (g.startsWith('http') || g.startsWith('data:image')));
       if (valid.length > 0) {
         document.getElementById('rptImagesWrap').style.display = 'block';
         valid.forEach(url => {
