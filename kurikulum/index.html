@@ -389,7 +389,7 @@
     }
   </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="../supabase-config.js"></script>
+  <script src="../supabase-guru.js"></script>
 </head>
 <body>
 
@@ -1006,7 +1006,7 @@
   <div id="toastNotification" class="toast-msg"></div>
 
   <script>
-    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyZLqcWHJ1aWf8AKH7_6qLbiJcsWu3aZYuQqb5NZlONVKRsMBLkr-slOhgpSxkLU001QA/exec";
+    // Pangkalan data Kurikulum menggunakan Supabase; fail & gambar disimpan di Google Drive
 
     const activeUser = SemanesAuth.getUser();
     if (!activeUser || !SemanesAuth.getToken()) {
@@ -1081,33 +1081,17 @@
       }
 
       try {
-        const response = await fetch(APPS_SCRIPT_URL, {
-          method: 'GET',
-          mode: 'cors',
-          redirect: 'follow'
+        const { data: freshData, error } = await window.supabaseClient.rpc('get_kurikulum_data', {
+          p_token: SemanesAuth.getToken()
         });
-        const freshData = await response.json();
-        if (freshData.success) {
-          // Gabungkan pilihan dropdown (Data Sekolah, Data Kurikulum, Data Guru) daripada SUPABASE
+        if (error) throw error;
+        if (freshData && freshData.success) {
           try {
-            const [pilihanMap, guruList] = await Promise.all([
-              SemanesDB.getPilihanMap(),
-              SemanesDB.getGuruList()
-            ]);
-            const sbOpts = SemanesDB.buildDropdownOptions(pilihanMap, guruList);
-            freshData.options = Object.assign({}, freshData.options || {}, {
-              guru: sbOpts.guru.length ? sbOpts.guru : (freshData.options?.guru || []),
-              sesi: sbOpts.sesiPersekolahan.length ? sbOpts.sesiPersekolahan : (freshData.options?.sesi || []),
-              peringkat: sbOpts.peringkat.length ? sbOpts.peringkat : (freshData.options?.peringkat || []),
-              panitiaNames: sbOpts.panitiaNames.length ? sbOpts.panitiaNames : (freshData.options?.panitiaNames || []),
-              unitNames: sbOpts.unitNames.length ? sbOpts.unitNames : (freshData.options?.unitNames || []),
-              namaFailList: sbOpts.namaFailList.length ? sbOpts.namaFailList : (freshData.options?.namaFailList || []),
-              kandunganFailList: sbOpts.kandunganFailList.length ? sbOpts.kandunganFailList : (freshData.options?.kandunganFailList || []),
-              namaDokumenList: sbOpts.namaDokumenList.length ? sbOpts.namaDokumenList : (freshData.options?.namaDokumenList || [])
-            });
-          } catch (sbErr) {
-            console.warn("Sandaran options GAS digunakan (Kurikulum):", sbErr);
-          }
+            const guruNames = await SemanesGuru.getGuruNames();
+            if (guruNames.length > 0) {
+              freshData.options = Object.assign({}, freshData.options || {}, { guru: guruNames });
+            }
+          } catch (e) { console.warn("Sandaran guru GAS (Kurikulum):", e); }
           globalKurikulumData = freshData;
           localStorage.setItem(CACHE_KEY_LOCAL, JSON.stringify(freshData));
           renderUI(freshData);
@@ -1379,45 +1363,34 @@
       }
 
       try {
-        let fileData = null;
-        if (fileInput) {
-          fileData = await fileToBase64(fileInput);
-        }
-
-        const payload = {
-          action: 'simpan_opr',
-          data: {
+        const finalUrl = urlManual || await SemanesDrive.uploadToDriveIfConfigured(fileInput, 'kurikulum_opr');
+        const { data: result, error } = await window.supabaseClient.rpc('simpan_kurikulum_data', {
+          p_token: SemanesAuth.getToken(),
+          p_action: 'simpan_opr',
+          p_payload: {
             sesi: document.getElementById('oprSesi').value,
             panitiaUnit: document.getElementById('oprPanitiaUnit').value,
             tajuk: document.getElementById('oprTajuk').value,
-            file: fileData,
-            urlManual: urlManual,
+            url: finalUrl,
             disediakanOleh: document.getElementById('oprPelapor').value
           }
-        };
-
-        const res = await fetch(APPS_SCRIPT_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(payload)
         });
-
-        const result = await res.json();
+        if (error) throw error;
         btn.disabled = false;
         btn.innerHTML = '<i class="fas fa-save"></i> Muat Naik & Simpan OPR';
 
-        if (result.success) {
+        if (result && result.success) {
           showToast('Fail OPR berjaya dimuat naik & direkodkan!');
           closeModal('oprModal');
           document.getElementById('formOPR').reset();
           fetchKurikulumData();
         } else {
-          showToast('Ralat: ' + result.message, true);
+          showToast('Ralat: ' + ((result && result.message) || 'Gagal menyimpan.'), true);
         }
       } catch (err) {
         btn.disabled = false;
         btn.innerHTML = '<i class="fas fa-save"></i> Muat Naik & Simpan OPR';
-        showToast('Ralat sambungan: ' + err.toString(), true);
+        showToast('Ralat: ' + (err.message || err.toString()), true);
       }
     }
 
@@ -1523,48 +1496,37 @@
       }
 
       try {
-        let fileData = null;
-        if (fileInput) {
-          fileData = await fileToBase64(fileInput);
-        }
-
-        const payload = {
-          action: 'simpan_fail_partition',
-          targetType: targetType,
-          data: {
+        const finalUrl = urlManual || await SemanesDrive.uploadToDriveIfConfigured(fileInput, 'kurikulum_fail');
+        const { data: result, error } = await window.supabaseClient.rpc('simpan_kurikulum_data', {
+          p_token: SemanesAuth.getToken(),
+          p_action: 'simpan_fail_partition',
+          p_payload: {
+            targetType: targetType,
             sesi: document.getElementById('partSesi').value,
             entityName: document.getElementById('partEntityName').value,
             noFail: document.getElementById('partNamaFail').value,
             kategori: document.getElementById('partKandunganFail').value,
             namaDokumen: document.getElementById('partNamaDokumen').value,
-            file: fileData,
-            urlManual: urlManual,
+            url: finalUrl,
             dimuatNaikOleh: document.getElementById('partPelapor').value
           }
-        };
-
-        const res = await fetch(APPS_SCRIPT_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(payload)
         });
-
-        const result = await res.json();
+        if (error) throw error;
         btn.disabled = false;
         btn.innerHTML = '<i class="fas fa-save"></i> Muat Naik & Simpan';
 
-        if (result.success) {
+        if (result && result.success) {
           showToast('Dokumen fail berjaya dimuat naik & direkodkan!');
           closeModal('failPartitionModal');
           document.getElementById('formFailPartition').reset();
           fetchKurikulumData();
         } else {
-          showToast('Ralat: ' + result.message, true);
+          showToast('Ralat: ' + ((result && result.message) || 'Gagal menyimpan.'), true);
         }
       } catch (err) {
         btn.disabled = false;
         btn.innerHTML = '<i class="fas fa-save"></i> Muat Naik & Simpan';
-        showToast('Ralat sambungan: ' + err.toString(), true);
+        showToast('Ralat: ' + (err.message || err.toString()), true);
       }
     }
 
@@ -1654,10 +1616,10 @@
         const f2 = document.getElementById('fileGambar2').files[0];
         const f3 = document.getElementById('fileGambar3').files[0];
 
-        const [g1File, g2File, g3File] = await Promise.all([
-          fileToBase64(f1),
-          fileToBase64(f2),
-          fileToBase64(f3)
+        const [g1Url, g2Url, g3Url] = await Promise.all([
+          f1 ? SemanesDrive.uploadToDriveIfConfigured(f1, 'kurikulum_laporan') : Promise.resolve(''),
+          f2 ? SemanesDrive.uploadToDriveIfConfigured(f2, 'kurikulum_laporan') : Promise.resolve(''),
+          f3 ? SemanesDrive.uploadToDriveIfConfigured(f3, 'kurikulum_laporan') : Promise.resolve('')
         ]);
 
         const formData = {
@@ -1674,37 +1636,33 @@
           bilMurid: document.getElementById('formBilMurid').value,
           bilGuru: document.getElementById('formBilGuru').value,
           bahanPautan: document.getElementById('formBahan').value,
-          gambar1File: g1File,
-          gambar2File: g2File,
-          gambar3File: g3File,
+          gambar1: g1Url,
+          gambar2: g2Url,
+          gambar3: g3Url,
           disediakanOleh: document.getElementById('formPelapor').value
         };
 
-        const res = await fetch(APPS_SCRIPT_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            action: 'simpan_laporan_kurikulum',
-            formData: formData
-          })
+        const { data: result, error } = await window.supabaseClient.rpc('simpan_kurikulum_data', {
+          p_token: SemanesAuth.getToken(),
+          p_action: 'simpan_laporan_kurikulum',
+          p_payload: formData
         });
-
-        const result = await res.json();
+        if (error) throw error;
         btn.disabled = false;
         btn.innerHTML = '<i class="fas fa-save"></i> Simpan Laporan';
 
-        if (result.success) {
-          showToast('Laporan Program & gambar berjaya dimuat naik ke Drive!');
+        if (result && result.success) {
+          showToast('Laporan Program berjaya disimpan!');
           closeModal('laporanModal');
           document.getElementById('formLaporan').reset();
           fetchKurikulumData();
         } else {
-          showToast('Ralat: ' + result.message, true);
+          showToast('Ralat: ' + ((result && result.message) || 'Gagal menyimpan.'), true);
         }
       } catch (err) {
         btn.disabled = false;
         btn.innerHTML = '<i class="fas fa-save"></i> Simpan Laporan';
-        showToast('Ralat sambungan: ' + err.toString(), true);
+        showToast('Ralat: ' + (err.message || err.toString()), true);
       }
     }
 
@@ -1738,42 +1696,34 @@
       btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Memuat naik fail...';
 
       try {
-        let fileData = null;
-        if (fileInput) {
-          fileData = await fileToBase64(fileInput);
-        }
+        const finalUrl = urlManual || await SemanesDrive.uploadToDriveIfConfigured(fileInput, 'kurikulum_induk');
 
-        const res = await fetch(APPS_SCRIPT_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            action: 'simpan_fail_kurikulum',
+        const { data: result, error } = await window.supabaseClient.rpc('simpan_kurikulum_data', {
+          p_token: SemanesAuth.getToken(),
+          p_action: 'simpan_fail_kurikulum',
+          p_payload: {
             sheetName: sheetName,
-            data: {
-              tahun: tahun,
-              perkara: perkara,
-              file: fileData,
-              urlManual: urlManual
-            }
-          })
+            tahun: tahun,
+            perkara: perkara,
+            url: finalUrl
+          }
         });
-
-        const result = await res.json();
+        if (error) throw error;
         btn.disabled = false;
         btn.innerHTML = '<i class="fas fa-upload"></i> Muat Naik & Simpan';
 
-        if (result.success) {
+        if (result && result.success) {
           showToast('Fail berjaya dimuat naik dan direkodkan!');
           closeModal('uploadModal');
           document.getElementById('formUpload').reset();
           fetchKurikulumData();
         } else {
-          showToast('Ralat: ' + result.message, true);
+          showToast('Ralat: ' + ((result && result.message) || 'Gagal menyimpan.'), true);
         }
       } catch (err) {
         btn.disabled = false;
         btn.innerHTML = '<i class="fas fa-upload"></i> Muat Naik & Simpan';
-        showToast('Ralat sambungan: ' + err.toString(), true);
+        showToast('Ralat: ' + (err.message || err.toString()), true);
       }
     }
 

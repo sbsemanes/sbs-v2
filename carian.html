@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Semakan Akaun Guru | SK Mantin</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./supabase-guru.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -183,9 +185,6 @@
   </main>
 
   <script>
-    // GANTIKAN DENGAN URL WEB APP GOOGLE APPS SCRIPT ANDA
-    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxe-7qSEu8xqLWY2N-j4uL0RBpENbnYGwOkL7Y8ckVmOdct3vCrB6XBrcWz4bOc-nSF/exec';
-
     const form = document.getElementById('searchForm');
     const icInput = document.getElementById('icInput');
     const clearBtn = document.getElementById('clearBtn');
@@ -213,11 +212,6 @@
         return;
       }
 
-      if (APPS_SCRIPT_URL === 'PASTE_URL_WEB_APP_ANDA_DI_SINI') {
-        showError('Ralat Konfigurasi: URL Web App Apps Script belum dimasukkan dalam fail carian.html.');
-        return;
-      }
-
       // Reset paparan
       errorBox.classList.add('hidden');
       resultBox.classList.add('hidden');
@@ -226,19 +220,19 @@
       submitBtn.classList.add('opacity-60', 'cursor-not-allowed');
 
       try {
-        const response = await fetch(`${APPS_SCRIPT_URL}?ic=${encodeURIComponent(icVal)}`);
-        const res = await response.json();
+        const { data: res, error } = await window.supabaseClient.rpc('carian_akaun_guru', { p_ic: icVal });
+        if (error) throw error;
 
         loadingBox.classList.add('hidden');
 
-        if (res.status === 'success') {
+        if (res && res.status === 'success') {
           displayResult(res.data);
         } else {
-          showError(res.message || 'Rekod tidak dijumpai.');
+          showError((res && res.message) || 'Rekod tidak dijumpai.');
         }
       } catch (err) {
         loadingBox.classList.add('hidden');
-        showError('Gagal menyambung ke pelayan. Pastikan sambungan internet stabil dan akses Web App ditetapkan kepada "Anyone".');
+        showError('Gagal menyambung ke pangkalan data Supabase.');
       } finally {
         submitBtn.disabled = false;
         submitBtn.classList.remove('opacity-60', 'cursor-not-allowed');

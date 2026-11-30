@@ -357,217 +357,52 @@
       z-index: 2000;
     }
   
-    /* === PEMISAHAN PANGKALAN DATA: SUPABASE VS GOOGLE SHEETS === */
-    .source-switcher {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 14px;
-      margin-bottom: 18px;
-    }
-    @media (max-width: 720px) {
-      .source-switcher { grid-template-columns: 1fr; }
-    }
-    .source-tab-btn {
+    /* SEKSYEN PENGURUSAN DATA GURU (SUPABASE) */
+    .supabase-guru-card {
       background: var(--card-bg);
-      border: 1.5px solid var(--border-soft);
+      border: 1.5px solid var(--neon-green);
       border-radius: 16px;
-      padding: 16px 20px;
-      color: var(--text-main);
-      cursor: pointer;
+      padding: 20px;
+      margin-bottom: 26px;
+      box-shadow: 0 0 20px rgba(16, 185, 129, 0.14);
+    }
+    .supabase-guru-header {
       display: flex;
-      align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      text-align: left;
-      transition: all 0.22s ease;
-    }
-    .source-tab-btn:hover {
-      transform: translateY(-2px);
-      border-color: #64748b;
-    }
-    .source-tab-btn.active-supabase {
-      background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(15, 23, 42, 0.95));
-      border-color: var(--neon-green);
-      box-shadow: 0 0 22px rgba(16, 185, 129, 0.28);
-    }
-    .source-tab-btn.active-gsheet {
-      background: linear-gradient(135deg, rgba(56, 189, 248, 0.16), rgba(15, 23, 42, 0.95));
-      border-color: var(--neon-cyan);
-      box-shadow: 0 0 22px rgba(56, 189, 248, 0.28);
-    }
-    .source-tab-left {
-      display: flex;
       align-items: center;
-      gap: 14px;
-    }
-    .source-icon-box {
-      width: 44px;
-      height: 44px;
-      border-radius: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.25rem;
-      flex-shrink: 0;
-    }
-    .source-icon-supa {
-      background: rgba(16, 185, 129, 0.16);
-      color: var(--neon-green);
-      border: 1px solid rgba(16, 185, 129, 0.35);
-    }
-    .source-icon-gsheet {
-      background: rgba(56, 189, 248, 0.16);
-      color: var(--neon-cyan);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-    }
-    .source-tab-title {
-      font-size: 1rem;
-      font-weight: 800;
-      letter-spacing: -0.2px;
-    }
-    .source-tab-sub {
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
-    .source-pill-count {
-      font-size: 0.72rem;
-      font-weight: 800;
-      padding: 4px 10px;
-      border-radius: 20px;
-      white-space: nowrap;
-    }
-    .pill-supa {
-      background: rgba(16, 185, 129, 0.18);
-      color: #34d399;
-      border: 1px solid rgba(16, 185, 129, 0.4);
-    }
-    .pill-gsheet {
-      background: rgba(56, 189, 248, 0.18);
-      color: #7dd3fc;
-      border: 1px solid rgba(56, 189, 248, 0.4);
-    }
-
-    /* PANEL PILIHAN PANTAS (QUICK ACCESS CARDS) */
-    .quick-nav-panel {
-      background: var(--card-bg);
-      border: 1px solid var(--border-soft);
-      border-radius: 16px;
-      padding: 18px 20px;
-      margin-bottom: 18px;
-    }
-    .quick-nav-panel.panel-supa {
-      border-top: 3px solid var(--neon-green);
-    }
-    .quick-nav-panel.panel-gsheet {
-      border-top: 3px solid var(--neon-cyan);
-    }
-    .quick-section-label {
-      font-size: 0.74rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.6px;
-      color: var(--text-muted);
-      margin-bottom: 10px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .quick-cards-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
-      gap: 10px;
-    }
-    .quick-card-btn {
-      background: #0f172a;
-      border: 1.5px solid #334155;
-      border-radius: 12px;
-      padding: 12px 14px;
-      color: var(--text-main);
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 11px;
-      text-align: left;
-      transition: all 0.2s ease;
-    }
-    .quick-card-btn:hover {
-      border-color: var(--neon-green);
-      background: rgba(16, 185, 129, 0.08);
-      transform: translateY(-2px);
-    }
-    .quick-card-btn.active {
-      border-color: var(--neon-green);
-      background: rgba(16, 185, 129, 0.18);
-      box-shadow: 0 0 14px rgba(16, 185, 129, 0.3);
-    }
-    .quick-card-btn.gsheet-btn:hover {
-      border-color: var(--neon-cyan);
-      background: rgba(56, 189, 248, 0.08);
-    }
-    .quick-card-btn.gsheet-btn.active {
-      border-color: var(--neon-cyan);
-      background: rgba(56, 189, 248, 0.18);
-      box-shadow: 0 0 14px rgba(56, 189, 248, 0.3);
-    }
-    .qc-icon {
-      width: 34px;
-      height: 34px;
-      border-radius: 9px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.95rem;
-      flex-shrink: 0;
-      background: rgba(16, 185, 129, 0.15);
-      color: #34d399;
-    }
-    .gsheet-btn .qc-icon {
-      background: rgba(56, 189, 248, 0.15);
-      color: #38bdf8;
-    }
-    .qc-title {
-      font-size: 0.86rem;
-      font-weight: 700;
-      line-height: 1.2;
-    }
-    .qc-desc {
-      font-size: 0.71rem;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
-    .gsheet-sheet-bar {
-      margin-top: 14px;
-      padding-top: 14px;
-      border-top: 1px solid #334155;
-      display: flex;
-      align-items: center;
-      gap: 12px;
       flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-soft);
     }
-    .source-status-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 5px 12px;
-      border-radius: 8px;
-      font-size: 0.78rem;
-      font-weight: 800;
+    .badge-role-admin {
+      display: inline-block; padding: 3px 10px; border-radius: 20px;
+      background: rgba(56, 189, 248, 0.18); color: #38bdf8;
+      border: 1px solid rgba(56, 189, 248, 0.4); font-size: 0.74rem; font-weight: 800;
     }
-    .badge-src-supa {
-      background: rgba(16, 185, 129, 0.16);
-      color: #34d399;
-      border: 1px solid rgba(16, 185, 129, 0.45);
+    .badge-role-guru {
+      display: inline-block; padding: 3px 10px; border-radius: 20px;
+      background: rgba(16, 185, 129, 0.18); color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.4); font-size: 0.74rem; font-weight: 800;
     }
-    .badge-src-gsheet {
-      background: rgba(56, 189, 248, 0.16);
-      color: #7dd3fc;
-      border: 1px solid rgba(56, 189, 248, 0.45);
+    .badge-no-login {
+      display: inline-block; padding: 3px 8px; border-radius: 6px;
+      background: rgba(245, 158, 11, 0.15); color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.35); font-size: 0.72rem; font-weight: 700;
     }
+    .hash-code {
+      font-family: monospace; font-size: 0.76rem; color: #94a3b8;
+      background: #0f172a; padding: 3px 8px; border-radius: 6px; border: 1px solid #334155;
+    }
+    .guru-form-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+    }
+    @media (max-width: 600px) { .guru-form-grid { grid-template-columns: 1fr; } }
 
   </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="./supabase-config.js"></script>
+  <script src="./supabase-guru.js"></script>
 </head>
 <body>
 
@@ -586,157 +421,65 @@
       <h1 class="header-title">Pengurusan Data SeMaNeS</h1>
     </header>
 
-    <!-- PEMILIH SUMBER PANGKALAN DATA: SUPABASE VS GOOGLE SHEETS -->
-    <div class="source-switcher">
-      <button type="button" id="tabBtnSupabase" class="source-tab-btn active-supabase" onclick="switchDataSource('supabase')">
-        <div class="source-tab-left">
-          <div class="source-icon-box source-icon-supa"><i class="fas fa-bolt"></i></div>
-          <div>
-            <div class="source-tab-title">Data Supabase (Pantas & Teras)</div>
-            <div class="source-tab-sub">DB Sekolah, Murid, Guru & Semua Pilihan Dropdown</div>
-          </div>
+    <!-- SEKSYEN 1: PENGURUSAN PENUH DATA GURU & LOG MASUK (SUPABASE) -->
+    <section class="supabase-guru-card">
+      <div class="supabase-guru-header">
+        <div>
+          <span class="header-badge" style="background:rgba(16,185,129,0.18); color:#34d399; margin-bottom:4px;">
+            <i class="fas fa-shield-alt"></i> PENGURUSAN AKAUN & DATA GURU
+          </span>
+          <h2 style="font-size:1.15rem; font-weight:800; color:#ffffff;">Pengurusan Data Guru SK Mantin</h2>
+          <p style="font-size:0.8rem; color:var(--text-muted); margin-top:2px;">
+            Semua maklumat guru (Jawatan, Unit Kokurikulum, Peranan & Akses Log Masuk) diuruskan secara berpusat di sini.
+          </p>
         </div>
-        <span class="source-pill-count pill-supa">6 Jadual</span>
-      </button>
-
-      <button type="button" id="tabBtnGSheets" class="source-tab-btn" onclick="switchDataSource('gsheets')">
-        <div class="source-tab-left">
-          <div class="source-icon-box source-icon-gsheet"><i class="fas fa-table"></i></div>
-          <div>
-            <div class="source-tab-title">Data Google Sheets (Apps Script)</div>
-            <div class="source-tab-sub">Homepage, Laporan Program, Kehadiran, OPR & eFail</div>
-          </div>
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <input type="text" id="searchGuruSupaInput" class="search-box" style="width:220px; padding:8px 12px;" placeholder="Cari nama / jawatan guru..." oninput="filterGuruSupaTable()">
+          <button type="button" class="btn-action-green" onclick="openGuruSupaModal()">
+            <i class="fas fa-user-plus"></i> Tambah Guru
+          </button>
         </div>
-        <span class="source-pill-count pill-gsheet">4 Pangkalan Data</span>
-      </button>
-    </div>
-
-    <!-- PANEL A: PILIHAN PANTAS SUPABASE (1-KLIK) -->
-    <div id="supabaseNavPanel" class="quick-nav-panel panel-supa">
-      <div class="quick-section-label">
-        <i class="fas fa-database" style="color:var(--neon-green);"></i> Data Teras Sekolah (DB Sekolah)
-      </div>
-      <div class="quick-cards-grid" style="margin-bottom:14px;">
-        <button type="button" class="quick-card-btn active" data-sb-db="db_sekolah" data-sb-sheet="Data Sekolah" onclick="openSupabaseSheet('db_sekolah', 'Data Sekolah', this)">
-          <div class="qc-icon"><i class="fas fa-school"></i></div>
-          <div>
-            <div class="qc-title">Data Sekolah</div>
-            <div class="qc-desc">Sesi, Tahun, Kelas, Bilik</div>
-          </div>
-        </button>
-
-        <button type="button" class="quick-card-btn" data-sb-db="db_sekolah" data-sb-sheet="Data Murid" onclick="openSupabaseSheet('db_sekolah', 'Data Murid', this)">
-          <div class="qc-icon"><i class="fas fa-user-graduate"></i></div>
-          <div>
-            <div class="qc-title">Data Murid</div>
-            <div class="qc-desc">Senarai, Naik Tahun & CSV</div>
-          </div>
-        </button>
-
-        <button type="button" class="quick-card-btn" data-sb-db="db_sekolah" data-sb-sheet="Data Guru" onclick="openSupabaseSheet('db_sekolah', 'Data Guru', this)">
-          <div class="qc-icon"><i class="fas fa-chalkboard-teacher"></i></div>
-          <div>
-            <div class="qc-title">Data Guru</div>
-            <div class="qc-desc">Akaun, Password & Admin</div>
-          </div>
-        </button>
       </div>
 
-      <div class="quick-section-label">
-        <i class="fas fa-sliders-h" style="color:var(--neon-green);"></i> Data Pilihan / Dropdown Modul
+      <div class="table-container" style="max-height:360px;">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th style="width:50px;">Bil</th>
+              <th>Nama Guru</th>
+              <th>Jawatan</th>
+              <th>Status Login (Hash)</th>
+              <th>Peranan</th>
+              <th>Unit Kokurikulum</th>
+              <th style="text-align:center;">Tindakan</th>
+            </tr>
+          </thead>
+          <tbody id="guruSupaTableBody">
+            <tr><td colspan="7" style="text-align:center; padding:24px; color:var(--text-muted);"><i class="fas fa-spinner fa-spin"></i> Memuatkan data guru dari pangkalan data...</td></tr>
+          </tbody>
+        </table>
       </div>
-      <div class="quick-cards-grid">
-        <button type="button" class="quick-card-btn" data-sb-db="kurikulum" data-sb-sheet="Data Kurikulum" onclick="openSupabaseSheet('kurikulum', 'Data Kurikulum', this)">
-          <div class="qc-icon"><i class="fas fa-book-open"></i></div>
-          <div>
-            <div class="qc-title">Data Kurikulum</div>
-            <div class="qc-desc">Panitia, Unit & Indeks Fail</div>
-          </div>
-        </button>
+    </section>
 
-        <button type="button" class="quick-card-btn" data-sb-db="kokurikulum" data-sb-sheet="Data KOKO" onclick="openSupabaseSheet('kokurikulum', 'Data KOKO', this)">
-          <div class="qc-icon"><i class="fas fa-medal"></i></div>
-          <div>
-            <div class="qc-title">Data KOKO</div>
-            <div class="qc-desc">Uniform, Kelab, Sukan, Sivik</div>
-          </div>
-        </button>
-
-        <button type="button" class="quick-card-btn" data-sb-db="hem" data-sb-sheet="Data HEM" onclick="openSupabaseSheet('hem', 'Data HEM', this)">
-          <div class="qc-icon"><i class="fas fa-user-shield"></i></div>
-          <div>
-            <div class="qc-title">Data HEM</div>
-            <div class="qc-desc">Unit HEM, KPI & JK Kelas</div>
-          </div>
-        </button>
-      </div>
-    </div>
-
-    <!-- PANEL B: PILIHAN PANTAS GOOGLE SHEETS -->
-    <div id="gsheetsNavPanel" class="quick-nav-panel panel-gsheet" style="display:none;">
-      <div class="quick-section-label">
-        <i class="fas fa-file-excel" style="color:var(--neon-cyan);"></i> Pilih Fail Google Sheets (Laporan, Fail & Transaksi)
-      </div>
-      <div class="quick-cards-grid">
-        <button type="button" class="quick-card-btn gsheet-btn active" data-gs-db="homepage" onclick="openGoogleSheetDB('homepage', this)">
-          <div class="qc-icon"><i class="fas fa-home"></i></div>
-          <div>
-            <div class="qc-title">DB Homepage</div>
-            <div class="qc-desc">Dashboard, Pengumuman, Tempahan</div>
-          </div>
-        </button>
-
-        <button type="button" class="quick-card-btn gsheet-btn" data-gs-db="kurikulum" onclick="openGoogleSheetDB('kurikulum', this)">
-          <div class="qc-icon"><i class="fas fa-graduation-cap"></i></div>
-          <div>
-            <div class="qc-title">DB Kurikulum</div>
-            <div class="qc-desc">Menu, Laporan, OPR & Fail</div>
-          </div>
-        </button>
-
-        <button type="button" class="quick-card-btn gsheet-btn" data-gs-db="hem" onclick="openGoogleSheetDB('hem', this)">
-          <div class="qc-icon"><i class="fas fa-users"></i></div>
-          <div>
-            <div class="qc-title">DB Hal Ehwal Murid</div>
-            <div class="qc-desc">Bertugas, Salah Laku, eFail</div>
-          </div>
-        </button>
-
-        <button type="button" class="quick-card-btn gsheet-btn" data-gs-db="kokurikulum" onclick="openGoogleSheetDB('kokurikulum', this)">
-          <div class="qc-icon"><i class="fas fa-trophy"></i></div>
-          <div>
-            <div class="qc-title">DB Kokurikulum</div>
-            <div class="qc-desc">Kehadiran, Mingguan, Pencapaian</div>
-          </div>
-        </button>
-      </div>
-
-      <div class="gsheet-sheet-bar">
-        <label style="font-size:0.8rem; font-weight:700; color:var(--neon-cyan); white-space:nowrap;">
-          <i class="fas fa-layer-group"></i> Pilih Helaian (Sheet):
-        </label>
-        <select id="gsheetVisibleSelector" class="form-select" style="min-width:240px;" onchange="handleVisibleGSheetChange()"></select>
-        <span style="font-size:0.75rem; color:var(--text-muted);">
-          * Helaian tetapan pilihan (Data Kurikulum/HEM/KOKO) telah dipindahkan ke tab <b>Data Supabase</b>.
-        </span>
-      </div>
-    </div>
-
-    <!-- ELEMEN SELECTOR ASAL (TERSEMBUNYI - KEKAL SEGERAK DENGAN SEMUA FUNGSI ASAL) -->
-    <div style="display:none;">
-      <select id="dbSelector" onchange="handleDbChange()">
-        <option value="db_sekolah">1. DB Sekolah</option>
-        <option value="homepage">2. DB Homepage</option>
-        <option value="kurikulum">3. DB Kurikulum</option>
-        <option value="hem">4. DB Hal Ehwal Murid</option>
-        <option value="kokurikulum">5. DB Kokurikulum</option>
-      </select>
-      <select id="sheetSelector" onchange="fetchCurrentSheetData()"></select>
-    </div>
-
-    <!-- BAR ALATAN: CARIAN, PENAPIS & TINDAKAN -->
+    <!-- PANEL PEMILIHAN DATA & PENAPIS -->
     <div class="control-panel">
       <div class="selector-group">
+        <div>
+          <label style="font-size:0.75rem; color:var(--text-muted); display:block; margin-bottom:4px;">Pangkalan Data:</label>
+          <select id="dbSelector" class="form-select" onchange="handleDbChange()">
+            <option value="db_sekolah">1. DB Sekolah</option>
+            <option value="homepage">2. DB Homepage</option>
+            <option value="kurikulum">3. DB Kurikulum</option>
+            <option value="hem">4. DB Hal Ehwal Murid</option>
+            <option value="kokurikulum">5. DB Kokurikulum</option>
+          </select>
+        </div>
+
+        <div>
+          <label style="font-size:0.75rem; color:var(--text-muted); display:block; margin-bottom:4px;">Pilih Data:</label>
+          <select id="sheetSelector" class="form-select" onchange="fetchCurrentSheetData()"></select>
+        </div>
+
         <!-- FILTER KHAS DATA MURID (TAHUN & KELAS) -->
         <div id="filterTahunWrapper" style="display:none;">
           <label style="font-size:0.75rem; color:var(--text-muted); display:block; margin-bottom:4px;">Filter Tahun:</label>
@@ -753,16 +496,12 @@
         </div>
 
         <div>
-          <label style="font-size:0.75rem; color:var(--text-muted); display:block; margin-bottom:4px;">Carian Data (<span id="activeSheetLabel" style="color:var(--neon-green);">Data Sekolah</span>):</label>
-          <input type="text" id="searchInput" class="search-box" style="min-width:250px;" placeholder="Cari dalam jadual..." oninput="handleSearch()">
+          <label style="font-size:0.75rem; color:var(--text-muted); display:block; margin-bottom:4px;">Carian Data:</label>
+          <input type="text" id="searchInput" class="search-box" placeholder="Cari dalam jadual..." oninput="handleSearch()">
         </div>
       </div>
 
       <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-        <div id="sourceStatusBadge" class="source-status-badge badge-src-supa">
-          <i class="fas fa-bolt"></i> Supabase
-        </div>
-
         <div id="modeIndicator" class="mode-indicator">
           <i class="fas fa-table"></i> Mod Baris
         </div>
@@ -858,66 +597,83 @@
     </div>
   </div>
 
+  <!-- MODAL TAMBAH / KEMASKINI DATA GURU (SUPABASE) -->
+  <div class="modal-overlay" id="guruSupaModal">
+    <div class="modal-box" style="max-width:680px; border-color:var(--neon-green); box-shadow:0 0 30px rgba(16,185,129,0.35);">
+      <div class="modal-header">
+        <div class="modal-title" id="guruSupaModalTitle" style="color:var(--neon-green);">Tambah Data Guru</div>
+        <button class="close-modal-btn" onclick="closeModal('guruSupaModal')">×</button>
+      </div>
+      <form id="guruSupaForm" onsubmit="handleGuruSupaSubmit(event)">
+        <input type="hidden" id="gsEditId">
+        <div class="guru-form-grid">
+          <div class="form-group" style="grid-column: 1 / -1;">
+            <label class="form-label">Nama Guru *</label>
+            <input type="text" id="gsNama" class="form-control" placeholder="Contoh: AHMAD KHUMAENI BIN ISMAIL" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Jawatan (Untuk TRec: tulis 'Guru Pendidikan Islam')</label>
+            <input type="text" id="gsJawatan" class="form-control" placeholder="Contoh: Guru Pendidikan Islam">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Peranan *</label>
+            <select id="gsPeranan" class="form-control" required>
+              <option value="Guru">Guru</option>
+              <option value="Admin">Admin</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Username <span id="gsUserHint" style="color:#34d399; font-weight:500;">(Auto-Hash SHA-256)</span></label>
+            <input type="text" id="gsUsername" class="form-control" placeholder="Biarkan kosong jika tidak ubah">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Password <span id="gsPassHint" style="color:#34d399; font-weight:500;">(Auto-Hash Bcrypt)</span></label>
+            <input type="password" id="gsPassword" class="form-control" placeholder="Biarkan kosong jika tidak ubah">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Badan Beruniform</label>
+            <input type="text" id="gsUniform" class="form-control" list="dlGsUniform" placeholder="Contoh: TKRS">
+            <datalist id="dlGsUniform"></datalist>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Kelab & Persatuan</label>
+            <input type="text" id="gsPersatuan" class="form-control" list="dlGsPersatuan" placeholder="Contoh: CYBER KID">
+            <datalist id="dlGsPersatuan"></datalist>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Sukan & Permainan</label>
+            <input type="text" id="gsSukan" class="form-control" list="dlGsSukan" placeholder="Contoh: BOLA SEPAK">
+            <datalist id="dlGsSukan"></datalist>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Rumah Sukan</label>
+            <input type="text" id="gsRumah" class="form-control" list="dlGsRumah" placeholder="Contoh: KENARI">
+            <datalist id="dlGsRumah"></datalist>
+          </div>
+          <div class="form-group" style="grid-column: 1 / -1;">
+            <label class="form-label">URL Gambar (Pilihan)</label>
+            <input type="text" id="gsGambar" class="form-control" placeholder="https://...">
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn-secondary" onclick="closeModal('guruSupaModal')">Batal</button>
+          <button type="submit" id="btnSaveGuruSupa" class="btn-action-green">
+            <i class="fas fa-save"></i> Simpan Data Guru
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <div id="toastNotification" class="toast-msg"></div>
 
   <script>
-    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx8zXrm-gkbNTmWF4Td_jvNmwGDDyINJz6Ub0KeqpLXw8blt5-lL1idBe5DdOOAB81s6w/exec";
-
     // 1. Sekatan Keselamatan Admin (Pengesahan Pelayan Supabase)
     let activeUser = SemanesAuth.getUser();
     if (!activeUser || !SemanesAuth.getToken()) {
       window.location.href = "./login.html";
     } else {
       document.getElementById('adminName').innerText = `${activeUser.nama} (Admin)`;
-    }
-
-    // Pemetaan Helaian yang disimpan di Supabase vs Google Sheets (Apps Script)
-    const SUPABASE_PILIHAN_MAP = {
-      "db_sekolah|data sekolah": {
-        kat: "data_sekolah",
-        headers: ["Sesi Persekolahan", "Sesi", "Minggu Persekolahan", "Tahun", "Kelas", "Bilik Khas", "Peringkat", "Agama", "Bacaan", "Jawatan Murid"]
-      },
-      "kurikulum|data kurikulum": {
-        kat: "data_kurikulum",
-        headers: ["Panitia", "Unit Kurikulum", "Nama Fail", "Kandungan Fail", "Nama Dokumen"]
-      },
-      "kokurikulum|data koko": {
-        kat: "data_koko",
-        headers: ["Uniform", "Persatuan", "Sukan", "Rumah Sukan", "JAWATAN", "PENCAPAIAN", "PERINGKAT", "SIVIK", "Nama Fail", "Kandungan Fail", "Nama Dokumen"]
-      },
-      "hem|data hem": {
-        kat: "data_hem",
-        headers: ["KUMPULAN GURU BERTUGAS", "KPI", "UNIT", "No Fail", "Nama Fail / Dokumen", "Kategori / Keterangan", "Jawatankuasa Kelas"]
-      }
-    };
-
-    const MURID_HEADERS = ["Nama Murid", "Tahun", "Kelas", "Gambar", "Uniform", "Persatuan", "Sukan", "Rumah Sukan", "Agama", "Bacaan", "Muka Surat", "Nama Guru Tasmik", "Catatan", "Tarikh Kemaskini", "Jawatan"];
-    const MURID_KEYS = ["nama_murid", "tahun", "kelas", "gambar", "uniform", "persatuan", "sukan", "rumah_sukan", "agama", "bacaan", "muka_surat", "nama_guru_tasmik", "catatan", "tarikh_kemaskini", "jawatan"];
-
-    const GURU_HEADERS = ["Nama Guru", "Jawatan", "Gambar", "Username", "Password", "Peranan", "Uniform", "Persatuan", "Sukan", "Rumah Sukan"];
-    const GURU_KEYS = ["nama_guru", "jawatan", "gambar", "username", "password", "peranan", "uniform", "persatuan", "sukan", "rumah_sukan"];
-
-    const KNOWN_SHEETS_CACHE = {
-      db_sekolah: ["Data Sekolah", "Data Murid", "Data Guru"]
-    };
-
-    function isSupabaseSheet(dbKey, sheetName) {
-      const s = (sheetName || "").toLowerCase().trim();
-      if (dbKey === "db_sekolah") return true;
-      return !!SUPABASE_PILIHAN_MAP[`${dbKey}|${s}`];
-    }
-
-    async function refreshGlobalDropdownsFromSupabase() {
-      try {
-        const [pilihanMap, guruList] = await Promise.all([
-          SemanesDB.getPilihanMap(),
-          SemanesDB.getGuruList()
-        ]);
-        const built = SemanesDB.buildDropdownOptions(pilihanMap, guruList);
-        globalDropdownOptions = Object.assign(globalDropdownOptions, built);
-      } catch (e) {
-        console.warn("Gagal muat dropdown dari Supabase:", e);
-      }
     }
 
     const COLUMN_WISE_SHEETS = [
@@ -949,103 +705,185 @@
     function openModal(id) { document.getElementById(id).style.display = 'flex'; }
     function closeModal(id) { document.getElementById(id).style.display = 'none'; }
 
+
+    // ========================================================
+    // PENGURUSAN PENUH DATA GURU DI SUPABASE
+    // ========================================================
+    let allSupaGuru = [];
+
+    async function fetchGuruSupa() {
+      const tb = document.getElementById('guruSupaTableBody');
+      tb.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:24px; color:#94a3b8;"><i class="fas fa-spinner fa-spin"></i> Memuatkan data guru...</td></tr>';
+      try {
+        const { data, error } = await window.supabaseClient.rpc("admin_get_guru", {
+          p_token: SemanesAuth.getToken()
+        });
+        if (error) throw error;
+        if (data && data.success) {
+          allSupaGuru = data.data || [];
+          renderGuruSupaTable(allSupaGuru);
+          // Kemaskini senarai Guru Tasmik untuk dropdown Data Murid (Google Sheets)
+          globalDropdownOptions.guruTasmik = allSupaGuru
+            .filter(g => (g.jawatan || "").toLowerCase().includes("guru pendidikan islam"))
+            .map(g => g.nama_guru);
+        } else {
+          tb.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:20px; color:#ef4444;">${(data && data.message) || 'Gagal memuatkan data guru.'}</td></tr>`;
+        }
+      } catch (err) {
+        tb.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:20px; color:#ef4444;">Ralat pangkalan data: ${err.message || err}</td></tr>`;
+      }
+    }
+
+    function filterGuruSupaTable() {
+      const q = (document.getElementById('searchGuruSupaInput').value || "").trim().toLowerCase();
+      if (!q) { renderGuruSupaTable(allSupaGuru); return; }
+      const filtered = allSupaGuru.filter(g =>
+        (g.nama_guru || "").toLowerCase().includes(q) ||
+        (g.jawatan || "").toLowerCase().includes(q) ||
+        (g.peranan || "").toLowerCase().includes(q)
+      );
+      renderGuruSupaTable(filtered);
+    }
+
+    function renderGuruSupaTable(list) {
+      const tb = document.getElementById('guruSupaTableBody');
+      tb.innerHTML = '';
+      if (!list || list.length === 0) {
+        tb.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:20px; color:#94a3b8;">Tiada rekod guru dijumpai.</td></tr>';
+        return;
+      }
+      list.forEach((g, idx) => {
+        const isAdm = (g.peranan || "").toLowerCase() === "admin";
+        const loginBadge = g.ada_login
+          ? `<span class="hash-code"><i class="fas fa-lock" style="color:#34d399; margin-right:4px;"></i>${g.username_hash_ringkas}</span>`
+          : `<span class="badge-no-login">Tiada Akaun Login</span>`;
+        const kokoParts = [g.uniform, g.persatuan, g.sukan, g.rumah_sukan].filter(Boolean);
+        const kokoText = kokoParts.length ? kokoParts.join(' • ') : '-';
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${idx + 1}</td>
+          <td style="font-weight:700;">${g.nama_guru}</td>
+          <td>${g.jawatan || '-'}</td>
+          <td>${loginBadge}</td>
+          <td><span class="${isAdm ? 'badge-role-admin' : 'badge-role-guru'}">${g.peranan}</span></td>
+          <td style="font-size:0.78rem; color:#cbd5e1; max-width:220px; white-space:normal;">${kokoText}</td>
+          <td style="text-align:center; white-space:nowrap;">
+            <button type="button" class="btn-table-edit" onclick="openGuruSupaModal(${g.id})"><i class="fas fa-edit"></i> Edit</button>
+            <button type="button" class="btn-table-delete" onclick="handleDeleteGuruSupa(${g.id}, '${g.nama_guru.replace(/'/g, "\\'")}')"><i class="fas fa-trash"></i> Padam</button>
+          </td>
+        `;
+        tb.appendChild(tr);
+      });
+    }
+
+    function syncGuruKokoDatalists() {
+      const fill = (id, arr) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.innerHTML = (arr || []).map(v => `<option value="${v}">`).join('');
+      };
+      fill('dlGsUniform', globalDropdownOptions.uniform);
+      fill('dlGsPersatuan', globalDropdownOptions.persatuan);
+      fill('dlGsSukan', globalDropdownOptions.sukan);
+      fill('dlGsRumah', globalDropdownOptions.rumahSukan);
+    }
+
+    function openGuruSupaModal(id = null) {
+      document.getElementById('guruSupaForm').reset();
+      document.getElementById('gsEditId').value = id || '';
+      syncGuruKokoDatalists();
+
+      if (id) {
+        const g = allSupaGuru.find(x => x.id === id);
+        if (!g) return;
+        document.getElementById('guruSupaModalTitle').innerText = "Kemaskini Data Guru";
+        document.getElementById('gsNama').value = g.nama_guru || '';
+        document.getElementById('gsJawatan').value = g.jawatan || '';
+        document.getElementById('gsPeranan').value = g.peranan || 'Guru';
+        document.getElementById('gsUniform').value = g.uniform || '';
+        document.getElementById('gsPersatuan').value = g.persatuan || '';
+        document.getElementById('gsSukan').value = g.sukan || '';
+        document.getElementById('gsRumah').value = g.rumah_sukan || '';
+        document.getElementById('gsGambar').value = g.gambar || '';
+        document.getElementById('gsUserHint').innerText = "(Biarkan kosong jika tidak ubah)";
+        document.getElementById('gsPassHint').innerText = "(Biarkan kosong jika tidak reset)";
+      } else {
+        document.getElementById('guruSupaModalTitle').innerText = "Tambah Data Guru Baharu";
+        document.getElementById('gsUserHint').innerText = "(Pilihan - Auto-Hash SHA-256)";
+        document.getElementById('gsPassHint').innerText = "(Lalai: nbe4136 jika username diisi)";
+      }
+      openModal('guruSupaModal');
+    }
+
+    async function handleGuruSupaSubmit(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btnSaveGuruSupa');
+      const editId = document.getElementById('gsEditId').value;
+      const payload = {
+        nama_guru: document.getElementById('gsNama').value.trim(),
+        jawatan: document.getElementById('gsJawatan').value.trim(),
+        peranan: document.getElementById('gsPeranan').value,
+        username: document.getElementById('gsUsername').value.trim(),
+        password: document.getElementById('gsPassword').value.trim(),
+        uniform: document.getElementById('gsUniform').value.trim(),
+        persatuan: document.getElementById('gsPersatuan').value.trim(),
+        sukan: document.getElementById('gsSukan').value.trim(),
+        rumah_sukan: document.getElementById('gsRumah').value.trim(),
+        gambar: document.getElementById('gsGambar').value.trim()
+      };
+
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Menyimpan...';
+      try {
+        const { data, error } = await window.supabaseClient.rpc("admin_upsert_guru", {
+          p_token: SemanesAuth.getToken(),
+          p_id: editId ? parseInt(editId, 10) : null,
+          p_data: payload
+        });
+        if (error) throw error;
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-save"></i> Simpan Data Guru';
+        if (data && data.success) {
+          showToast(data.message || "Data guru berjaya disimpan!");
+          closeModal('guruSupaModal');
+          fetchGuruSupa();
+        } else {
+          showToast((data && data.message) || "Gagal menyimpan data guru.", true);
+        }
+      } catch (err) {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-save"></i> Simpan Data Guru';
+        showToast("Ralat: " + (err.message || err), true);
+      }
+    }
+
+    async function handleDeleteGuruSupa(id, nama) {
+      if (!confirm(`Adakah anda pasti ingin memadam data guru "${nama}"?`)) return;
+      try {
+        const { data, error } = await window.supabaseClient.rpc("admin_delete_guru", {
+          p_token: SemanesAuth.getToken(),
+          p_id: id
+        });
+        if (error) throw error;
+        if (data && data.success) {
+          showToast("Data guru berjaya dipadam!");
+          fetchGuruSupa();
+        } else {
+          showToast((data && data.message) || "Gagal memadam.", true);
+        }
+      } catch (err) {
+        showToast("Ralat: " + (err.message || err), true);
+      }
+    }
+
     window.addEventListener('load', async () => {
       const verified = await SemanesAuth.verify(true, './login.html');
       if (!verified) return;
       activeUser = verified;
       document.getElementById('adminName').innerText = `${activeUser.nama} (Admin)`;
-      await refreshGlobalDropdownsFromSupabase();
-      const firstCard = document.querySelector('#supabaseNavPanel .quick-card-btn[data-sb-sheet="Data Sekolah"]');
-      openSupabaseSheet('db_sekolah', 'Data Sekolah', firstCard);
+      fetchGuruSupa();
+      fetchCurrentSheetData();
     });
-
-
-    // ========================================================
-    // KAWALAN UI PEMISAHAN: SUPABASE VS GOOGLE SHEETS
-    // ========================================================
-    let activeSourceMode = 'supabase';
-    let lastSupabaseSelection = { dbKey: 'db_sekolah', sheetName: 'Data Sekolah' };
-    let lastGSheetsSelection = { dbKey: 'homepage', sheetName: null };
-
-    function switchDataSource(mode) {
-      activeSourceMode = mode;
-      const btnSupa = document.getElementById('tabBtnSupabase');
-      const btnGS = document.getElementById('tabBtnGSheets');
-      const panelSupa = document.getElementById('supabaseNavPanel');
-      const panelGS = document.getElementById('gsheetsNavPanel');
-
-      document.getElementById('searchInput').value = '';
-
-      if (mode === 'supabase') {
-        btnSupa.className = 'source-tab-btn active-supabase';
-        btnGS.className = 'source-tab-btn';
-        panelSupa.style.display = 'block';
-        panelGS.style.display = 'none';
-
-        const activeCard = document.querySelector(`.quick-card-btn[data-sb-db="${lastSupabaseSelection.dbKey}"][data-sb-sheet="${lastSupabaseSelection.sheetName}"]`);
-        openSupabaseSheet(lastSupabaseSelection.dbKey, lastSupabaseSelection.sheetName, activeCard);
-      } else {
-        btnSupa.className = 'source-tab-btn';
-        btnGS.className = 'source-tab-btn active-gsheet';
-        panelSupa.style.display = 'none';
-        panelGS.style.display = 'block';
-
-        const activeCard = document.querySelector(`.gsheet-btn[data-gs-db="${lastGSheetsSelection.dbKey}"]`);
-        openGoogleSheetDB(lastGSheetsSelection.dbKey, activeCard, lastGSheetsSelection.sheetName);
-      }
-    }
-
-    function openSupabaseSheet(dbKey, sheetName, btnEl) {
-      activeSourceMode = 'supabase';
-      lastSupabaseSelection = { dbKey, sheetName };
-      document.getElementById('searchInput').value = '';
-
-      document.querySelectorAll('#supabaseNavPanel .quick-card-btn').forEach(b => b.classList.remove('active'));
-      if (btnEl) btnEl.classList.add('active');
-
-      document.getElementById('dbSelector').value = dbKey;
-      fetchCurrentSheetData(sheetName);
-    }
-
-    function openGoogleSheetDB(dbKey, btnEl, targetSheet = null) {
-      activeSourceMode = 'gsheets';
-      lastGSheetsSelection = { dbKey, sheetName: targetSheet };
-      document.getElementById('searchInput').value = '';
-
-      document.querySelectorAll('#gsheetsNavPanel .gsheet-btn').forEach(b => b.classList.remove('active'));
-      if (btnEl) btnEl.classList.add('active');
-
-      document.getElementById('dbSelector').value = dbKey;
-      document.getElementById('gsheetVisibleSelector').innerHTML = '<option value="">Memuatkan senarai helaian...</option>';
-      fetchCurrentSheetData(targetSheet);
-    }
-
-    function handleVisibleGSheetChange() {
-      const selectedSheet = document.getElementById('gsheetVisibleSelector').value;
-      if (!selectedSheet) return;
-      const dbKey = document.getElementById('dbSelector').value;
-      lastGSheetsSelection = { dbKey, sheetName: selectedSheet };
-      document.getElementById('searchInput').value = '';
-      fetchCurrentSheetData(selectedSheet);
-    }
-
-    function updateSourceBadgeUI(isSupa, sheetLabel) {
-      const badge = document.getElementById('sourceStatusBadge');
-      const activeLabel = document.getElementById('activeSheetLabel');
-      if (activeLabel) {
-        activeLabel.innerText = sheetLabel || '-';
-        activeLabel.style.color = isSupa ? 'var(--neon-green)' : 'var(--neon-cyan)';
-      }
-      if (badge) {
-        if (isSupa) {
-          badge.className = 'source-status-badge badge-src-supa';
-          badge.innerHTML = '<i class="fas fa-bolt"></i> Sumber: Supabase';
-        } else {
-          badge.className = 'source-status-badge badge-src-gsheet';
-          badge.innerHTML = '<i class="fas fa-table"></i> Sumber: Google Sheets';
-        }
-      }
-    }
 
     function handleDbChange() {
       fetchCurrentSheetData(null);
@@ -1057,124 +895,34 @@
       
       const tb = document.getElementById('tableBody');
       tb.innerHTML = '<tr><td colspan="15" style="text-align:center; padding:30px; color:#94a3b8;"><i class="fas fa-spinner fa-spin"></i> Memuatkan data...</td></tr>';
-      const colGrid = document.getElementById('columnWiseContainer');
-      if (colGrid && colGrid.style.display !== 'none') {
-        colGrid.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:30px; color:#94a3b8;"><i class="fas fa-spinner fa-spin"></i> Memuatkan data...</div>';
-      }
 
       try {
-        let data = null;
-        const cleanTarget = (sheetName || "").toLowerCase().trim();
-        const defaultSheet = (dbKey === "db_sekolah" && !sheetName) ? "Data Sekolah" : sheetName;
-        const cleanDefault = (defaultSheet || "").toLowerCase().trim();
+        const { data, error } = await window.supabaseClient.rpc('admin_get_table_data', {
+          p_token: SemanesAuth.getToken(),
+          p_db_key: dbKey,
+          p_sheet_name: sheetName || null
+        });
+        if (error) throw error;
 
-        if (isSupabaseSheet(dbKey, defaultSheet)) {
-          // Muat daripada SUPABASE (Pantas!)
-          const pilihanMap = await SemanesDB.getPilihanMap();
-          const guruList = await SemanesDB.getGuruList();
-          globalDropdownOptions = Object.assign(globalDropdownOptions, SemanesDB.buildDropdownOptions(pilihanMap, guruList));
+        if (data.success) {
+          // Keluarkan 'Data Guru' daripada DB Sekolah (kerana sudah diurus di Supabase)
+          const visibleSheets = (dbKey === "db_sekolah")
+            ? (data.sheets || []).filter(s => s.toLowerCase().trim() !== "data guru")
+            : (data.sheets || []);
 
-          let sheetsList = (KNOWN_SHEETS_CACHE[dbKey] || ["Data Sekolah", "Data Murid", "Data Guru"]).slice();
-          if (defaultSheet && !sheetsList.includes(defaultSheet)) sheetsList.push(defaultSheet);
-          let headers = [];
-          let rows = [];
-          let actualSheet = defaultSheet;
-
-          const mapKey = `${dbKey}|${cleanDefault}`;
-          if (SUPABASE_PILIHAN_MAP[mapKey]) {
-            const cfg = SUPABASE_PILIHAN_MAP[mapKey];
-            headers = cfg.headers.slice();
-            const catObj = pilihanMap[cfg.kat] || {};
-            // Tambah mana-mana kolum tambahan yang wujud di DB
-            Object.keys(catObj).forEach(k => { if (!headers.includes(k)) headers.push(k); });
-            const maxLen = Math.max(0, ...headers.map(h => (catObj[h] || []).length));
-            for (let r = 0; r < maxLen; r++) {
-              rows.push({
-                rowIndex: r + 2,
-                values: headers.map(h => (catObj[h] && catObj[h][r]) ? catObj[h][r] : "")
-              });
-            }
-          } else if (dbKey === "db_sekolah" && cleanDefault === "data murid") {
-            actualSheet = "Data Murid";
-            headers = MURID_HEADERS.slice();
-            const muridList = await SemanesDB.getMuridList();
-            rows = muridList.map(m => ({
-              rowIndex: m.id,
-              values: MURID_KEYS.map(k => m[k] || "")
-            }));
-          } else if (dbKey === "db_sekolah" && cleanDefault === "data guru") {
-            actualSheet = "Data Guru";
-            headers = GURU_HEADERS.slice();
-            const { data: rpcRes, error: rpcErr } = await window.supabaseClient.rpc("admin_get_guru", {
-              p_token: SemanesAuth.getToken()
-            });
-            if (rpcErr) throw rpcErr;
-            const gRows = (rpcRes && rpcRes.data) ? rpcRes.data : [];
-            rows = gRows.map(g => ({
-              rowIndex: g.id,
-              values: GURU_KEYS.map(k => g[k] || "")
-            }));
-          }
-
-          data = {
-            success: true,
-            sheets: sheetsList,
-            currentSheet: actualSheet,
-            headers: headers,
-            rows: rows,
-            dropdownOptions: globalDropdownOptions
-          };
-        } else {
-          // Muat daripada GOOGLE SHEETS (Apps Script) untuk laporan/data transaksi lain
-          const res = await fetch(APPS_SCRIPT_URL, {
-            method: 'POST',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ action: 'admin_get_sheet_data', dbKey: dbKey, sheetName: sheetName })
-          });
-          data = await res.json();
-          if (data && data.success && data.sheets) {
-            KNOWN_SHEETS_CACHE[dbKey] = data.sheets;
-          }
-        }
-
-        if (data && data.success) {
-          // Jika dalam mod Google Sheets tetapi helaian lalai ialah helaian Supabase, alih ke helaian Google Sheets pertama
-          if (activeSourceMode === 'gsheets' && isSupabaseSheet(dbKey, data.currentSheet)) {
-            const firstGsSheet = (data.sheets || []).find(s => !isSupabaseSheet(dbKey, s));
-            if (firstGsSheet && firstGsSheet !== data.currentSheet) {
-              lastGSheetsSelection = { dbKey, sheetName: firstGsSheet };
-              return fetchCurrentSheetData(firstGsSheet);
-            }
+          if (dbKey === "db_sekolah" && (data.currentSheet || "").toLowerCase().trim() === "data guru" && visibleSheets.length > 0) {
+            return fetchCurrentSheetData(visibleSheets[0]);
           }
 
           const sSelector = document.getElementById('sheetSelector');
           sSelector.innerHTML = '';
-          (data.sheets || []).forEach(s => {
+          visibleSheets.forEach(s => {
             const opt = document.createElement('option');
             opt.value = s;
             opt.innerText = s;
             if (s === data.currentSheet) opt.selected = true;
             sSelector.appendChild(opt);
           });
-
-          // Kemaskini dropdown kelihatan khas untuk tab Google Sheets (tapis keluar helaian Supabase)
-          const isNowSupa = isSupabaseSheet(dbKey, data.currentSheet);
-          updateSourceBadgeUI(isNowSupa, data.currentSheet);
-
-          if (!isNowSupa) {
-            const gsSel = document.getElementById('gsheetVisibleSelector');
-            if (gsSel) {
-              gsSel.innerHTML = '';
-              const gsOnlySheets = (data.sheets || []).filter(s => !isSupabaseSheet(dbKey, s));
-              gsOnlySheets.forEach(s => {
-                const opt = document.createElement('option');
-                opt.value = s;
-                opt.innerText = s;
-                if (s === data.currentSheet) opt.selected = true;
-                gsSel.appendChild(opt);
-              });
-            }
-          }
 
           currentHeaders = data.headers;
           currentRows = data.rows;
@@ -1384,45 +1132,26 @@
     }
 
     async function syncColumnToBackend(colIdx) {
-      const dbKey = document.getElementById('dbSelector').value;
       const sheetName = document.getElementById('sheetSelector').value;
       const items = columnDataMap[colIdx].items;
-      const realColNumber = parseInt(colIdx) + 1;
+      const kategoriDb = sheetName.toLowerCase().trim().replace(/\s+/g, '_');
+      const namaKolum = columnDataMap[colIdx].header;
 
       try {
-        let result;
-        const mapKey = `${dbKey}|${(sheetName || "").toLowerCase().trim()}`;
-        if (SUPABASE_PILIHAN_MAP[mapKey]) {
-          const { data: rpcRes, error: rpcErr } = await window.supabaseClient.rpc("admin_sync_pilihan", {
-            p_token: SemanesAuth.getToken(),
-            p_kategori_db: SUPABASE_PILIHAN_MAP[mapKey].kat,
-            p_nama_kolum: columnDataMap[colIdx].header,
-            p_items: items
-          });
-          if (rpcErr) throw rpcErr;
-          result = rpcRes || { success: true };
-          await refreshGlobalDropdownsFromSupabase();
+        const { data: result, error } = await window.supabaseClient.rpc('admin_sync_pilihan', {
+          p_token: SemanesAuth.getToken(),
+          p_kategori_db: kategoriDb,
+          p_nama_kolum: namaKolum,
+          p_items: items
+        });
+        if (error) throw error;
+        if (!result || result.success !== false) {
+          showToast(`Kolum "${namaKolum}" berjaya dikemas kini!`);
         } else {
-          const res = await fetch(APPS_SCRIPT_URL, {
-            method: 'POST',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({
-              action: 'admin_update_column_items',
-              dbKey: dbKey,
-              sheetName: sheetName,
-              colIndex: realColNumber,
-              items: items
-            })
-          });
-          result = await res.json();
-        }
-        if (result.success) {
-          showToast(`Kolum "${columnDataMap[colIdx].header}" berjaya dikemas kini!`);
-        } else {
-          showToast("Ralat kemaskini: " + result.message, true);
+          showToast("Ralat kemaskini: " + (result.message || "Gagal"), true);
         }
       } catch (err) {
-        showToast("Ralat sambungan pelayan: " + err.toString(), true);
+        showToast("Ralat sambungan pelayan: " + (err.message || err.toString()), true);
       }
     }
 
@@ -1630,82 +1359,81 @@
 
       btn.disabled = true;
       btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Menyimpan...';
-      const action = isEditing ? 'admin_update_row' : 'admin_add_row';
 
       try {
-        let result;
-        const cleanS = (sheetName || "").toLowerCase().trim();
-        if (dbKey === "db_sekolah" && (cleanS === "data murid" || cleanS === "data guru")) {
-          const keys = cleanS === "data murid" ? MURID_KEYS : GURU_KEYS;
-          const rpcName = cleanS === "data murid" ? "admin_upsert_murid" : "admin_upsert_guru";
-          const payload = {};
-          keys.forEach((k, idx) => { payload[k] = rowData[idx] !== undefined ? rowData[idx] : ""; });
-          const { data: rpcRes, error: rpcErr } = await window.supabaseClient.rpc(rpcName, {
+        let result, error;
+        if (sheetName.toLowerCase().trim() === 'data murid') {
+          const muridPayload = {};
+          currentHeaders.forEach((h, i) => {
+            const hu = (h || '').toUpperCase().trim();
+            const v = rowData[i] !== undefined ? rowData[i] : '';
+            if (hu.includes('NAMA MURID')) muridPayload.nama_murid = v;
+            else if (hu === 'TAHUN') muridPayload.tahun = v;
+            else if (hu === 'KELAS') muridPayload.kelas = v;
+            else if (hu === 'AGAMA') muridPayload.agama = v;
+            else if (hu.includes('UNIFORM')) muridPayload.uniform = v;
+            else if (hu.includes('PERSATUAN') || hu.includes('KELAB')) muridPayload.persatuan = v;
+            else if (hu.includes('SUKAN') && !hu.includes('RUMAH')) muridPayload.sukan = v;
+            else if (hu.includes('RUMAH')) muridPayload.rumah_sukan = v;
+            else if (hu === 'JAWATAN') muridPayload.jawatan = v;
+            else if (hu === 'GAMBAR') muridPayload.gambar = v;
+            else if (hu === 'BACAAN') muridPayload.bacaan = v;
+            else if (hu.includes('MUKA SURAT') || hu === 'MUKASURAT') muridPayload.muka_surat = v;
+            else if (hu.includes('GURU') && hu.includes('TASMIK')) muridPayload.nama_guru_tasmik = v;
+            else if (hu === 'CATATAN') muridPayload.catatan = v;
+            else if (hu.includes('TARIKH')) muridPayload.tarikh_kemaskini = v;
+          });
+          ({ data: result, error } = await window.supabaseClient.rpc('admin_upsert_murid', {
             p_token: SemanesAuth.getToken(),
-            p_id: isEditing ? parseInt(rowIndex, 10) : null,
-            p_data: payload
-          });
-          if (rpcErr) throw rpcErr;
-          result = rpcRes || { success: true };
+            p_id: isEditing && rowIndex ? parseInt(rowIndex, 10) : null,
+            p_data: muridPayload
+          }));
         } else {
-          const res = await fetch(APPS_SCRIPT_URL, {
-            method: 'POST',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({
-              action: action, dbKey: dbKey, sheetName: sheetName, rowIndex: rowIndex, rowData: rowData
-            })
-          });
-          result = await res.json();
+          ({ data: result, error } = await window.supabaseClient.rpc('admin_upsert_table_row', {
+            p_token: SemanesAuth.getToken(),
+            p_sheet_name: sheetName,
+            p_row_id: isEditing && rowIndex ? parseInt(rowIndex, 10) : null,
+            p_values: rowData
+          }));
         }
+        if (error) throw error;
         btn.disabled = false;
         btn.innerHTML = 'Simpan Perubahan';
 
-        if (result.success) {
+        if (result && result.success) {
           showToast(isEditing ? "Rekod dikemas kini!" : "Rekod baharu ditambah!");
           closeModal('crudModal');
           fetchCurrentSheetData(sheetName);
         } else {
-          showToast("Ralat: " + result.message, true);
+          showToast("Ralat: " + ((result && result.message) || "Gagal menyimpan."), true);
         }
       } catch (err) {
         btn.disabled = false;
         btn.innerHTML = 'Simpan Perubahan';
-        showToast("Ralat: " + err.toString(), true);
+        showToast("Ralat: " + (err.message || err.toString()), true);
       }
     }
 
     async function handleDeleteRow(rowIndex) {
       if (!confirm(`Padam baris ${rowIndex}?`)) return;
-      const dbKey = document.getElementById('dbSelector').value;
       const sheetName = document.getElementById('sheetSelector').value;
 
       try {
-        let result;
-        const cleanS = (sheetName || "").toLowerCase().trim();
-        if (dbKey === "db_sekolah" && (cleanS === "data murid" || cleanS === "data guru")) {
-          const rpcName = cleanS === "data murid" ? "admin_delete_murid" : "admin_delete_guru";
-          const { data: rpcRes, error: rpcErr } = await window.supabaseClient.rpc(rpcName, {
-            p_token: SemanesAuth.getToken(),
-            p_id: parseInt(rowIndex, 10)
-          });
-          if (rpcErr) throw rpcErr;
-          result = rpcRes || { success: true };
-        } else {
-          const res = await fetch(APPS_SCRIPT_URL, {
-            method: 'POST',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ action: 'admin_delete_row', dbKey: dbKey, sheetName: sheetName, rowIndex: rowIndex })
-          });
-          result = await res.json();
-        }
-        if (result.success) {
+        const rpcName = (sheetName.toLowerCase().trim() === 'data murid') ? 'admin_delete_murid' : 'admin_delete_table_row';
+        const params = (rpcName === 'admin_delete_murid')
+          ? { p_token: SemanesAuth.getToken(), p_id: parseInt(rowIndex, 10) }
+          : { p_token: SemanesAuth.getToken(), p_sheet_name: sheetName, p_row_id: parseInt(rowIndex, 10) };
+
+        const { data: result, error } = await window.supabaseClient.rpc(rpcName, params);
+        if (error) throw error;
+        if (result && result.success) {
           showToast("Baris berjaya dipadam!");
           fetchCurrentSheetData(sheetName);
         } else {
-          showToast("Gagal memadam: " + result.message, true);
+          showToast("Gagal memadam: " + ((result && result.message) || "Ralat"), true);
         }
       } catch (err) {
-        showToast("Ralat: " + err.toString(), true);
+        showToast("Ralat: " + (err.message || err.toString()), true);
       }
     }
 
@@ -1727,24 +1455,23 @@
       btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Memproses...';
 
       try {
-        const { data: rpcRes, error: rpcErr } = await window.supabaseClient.rpc("admin_naik_tahun_murid", {
+        const { data: result, error } = await window.supabaseClient.rpc('admin_naik_tahun_murid', {
           p_token: SemanesAuth.getToken()
         });
-        if (rpcErr) throw rpcErr;
-        const result = rpcRes || { success: true, message: "Naik tahun selesai." };
+        if (error) throw error;
         btn.disabled = false;
         btn.innerHTML = '<i class="fas fa-level-up-alt"></i> Naik Tahun Hadapan';
 
-        if (result.success) {
-          alert(result.message);
+        if (result && result.success) {
+          alert(result.message || "Naik tahun murid berjaya diproses!");
           fetchCurrentSheetData("Data Murid");
         } else {
-          showToast("Ralat: " + result.message, true);
+          showToast("Ralat: " + ((result && result.message) || "Gagal"), true);
         }
       } catch (err) {
         btn.disabled = false;
         btn.innerHTML = '<i class="fas fa-level-up-alt"></i> Naik Tahun Hadapan';
-        showToast("Ralat sambungan: " + err.toString(), true);
+        showToast("Ralat sambungan: " + (err.message || err.toString()), true);
       }
     }
 
@@ -1818,57 +1545,44 @@
 
           btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Menyegerakkan ${parsedRows.length - 1} rekod...`;
 
-          const csvHeader = parsedRows[0].map(h => (h || "").toLowerCase().trim());
-          const colIdx = (names) => csvHeader.findIndex(h => names.includes(h));
-          const iNama = colIdx(["nama murid", "nama", "nama_murid"]);
-          const iTahun = colIdx(["tahun"]);
-          const iKelas = colIdx(["kelas"]);
-          const iGambar = colIdx(["gambar"]);
-          const iUni = colIdx(["uniform"]);
-          const iPers = colIdx(["persatuan"]);
-          const iSukan = colIdx(["sukan"]);
-          const iRumah = colIdx(["rumah sukan", "rumah_sukan"]);
-          const iAgama = colIdx(["agama"]);
-          const iBacaan = colIdx(["bacaan"]);
-          const iMuka = colIdx(["muka surat", "muka_surat"]);
-          const iGuruT = colIdx(["nama guru tasmik", "guru tasmik", "nama_guru_tasmik"]);
-          const iCat = colIdx(["catatan"]);
-          const iTarikh = colIdx(["tarikh kemaskini", "tarikh_kemaskini"]);
-          const iJaw = colIdx(["jawatan"]);
-
-          const rowsToInsert = parsedRows.slice(1).map(r => ({
-            nama_murid: iNama >= 0 ? (r[iNama] || "") : (r[0] || ""),
-            tahun: iTahun >= 0 ? (r[iTahun] || "") : (r[1] || ""),
-            kelas: iKelas >= 0 ? (r[iKelas] || "") : (r[2] || ""),
-            gambar: iGambar >= 0 ? (r[iGambar] || "") : "",
-            uniform: iUni >= 0 ? (r[iUni] || "") : "",
-            persatuan: iPers >= 0 ? (r[iPers] || "") : "",
-            sukan: iSukan >= 0 ? (r[iSukan] || "") : "",
-            rumah_sukan: iRumah >= 0 ? (r[iRumah] || "") : "",
-            agama: iAgama >= 0 ? (r[iAgama] || "") : "",
-            bacaan: iBacaan >= 0 ? (r[iBacaan] || "") : "",
-            muka_surat: iMuka >= 0 ? (r[iMuka] || "") : "",
-            nama_guru_tasmik: iGuruT >= 0 ? (r[iGuruT] || "") : "",
-            catatan: iCat >= 0 ? (r[iCat] || "") : "",
-            tarikh_kemaskini: iTarikh >= 0 ? (r[iTarikh] || "") : "",
-            jawatan: iJaw >= 0 ? (r[iJaw] || "") : ""
-          })).filter(x => x.nama_murid.trim() !== "");
-
-          const { data: rpcRes, error: rpcErr } = await window.supabaseClient.rpc("admin_bulk_insert_murid", {
-            p_token: SemanesAuth.getToken(),
-            p_rows: rowsToInsert
+          const csvHeaders = parsedRows[0].map(h => (h || '').toUpperCase().trim());
+          const mappedRows = parsedRows.slice(1).filter(r => r.some(c => (c || '').trim() !== '')).map(r => {
+            const obj = {};
+            csvHeaders.forEach((hu, i) => {
+              const v = (r[i] || '').trim();
+              if (hu.includes('NAMA MURID') || hu === 'NAMA') obj.nama_murid = v;
+              else if (hu === 'TAHUN') obj.tahun = v;
+              else if (hu === 'KELAS') obj.kelas = v;
+              else if (hu === 'AGAMA') obj.agama = v;
+              else if (hu.includes('UNIFORM')) obj.uniform = v;
+              else if (hu.includes('PERSATUAN') || hu.includes('KELAB')) obj.persatuan = v;
+              else if (hu.includes('SUKAN') && !hu.includes('RUMAH')) obj.sukan = v;
+              else if (hu.includes('RUMAH')) obj.rumah_sukan = v;
+              else if (hu === 'JAWATAN') obj.jawatan = v;
+              else if (hu === 'GAMBAR') obj.gambar = v;
+              else if (hu === 'BACAAN') obj.bacaan = v;
+              else if (hu.includes('MUKA SURAT') || hu === 'MUKASURAT') obj.muka_surat = v;
+              else if (hu.includes('GURU') && hu.includes('TASMIK')) obj.nama_guru_tasmik = v;
+              else if (hu === 'CATATAN') obj.catatan = v;
+            });
+            return obj;
           });
-          if (rpcErr) throw rpcErr;
-          const result = rpcRes || { success: true, message: `${rowsToInsert.length} rekod murid berjaya diimport!` };
+
+          const { data: result, error } = await window.supabaseClient.rpc('admin_bulk_insert_murid', {
+            p_token: SemanesAuth.getToken(),
+            p_rows: mappedRows
+          });
+          if (error) throw error;
+
           btn.disabled = false;
           btn.innerHTML = '<i class="fas fa-upload"></i> Proses & Muat Naik';
 
-          if (result.success) {
-            alert(result.message);
+          if (result && result.success) {
+            alert(result.message || `Berjaya memuat naik ${mappedRows.length} rekod murid!`);
             closeModal('csvMuridModal');
             fetchCurrentSheetData("Data Murid");
           } else {
-            showToast("Ralat muat naik CSV: " + result.message, true);
+            showToast("Ralat muat naik CSV: " + ((result && result.message) || "Gagal"), true);
           }
         } catch (err) {
           btn.disabled = false;

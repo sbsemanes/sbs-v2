@@ -460,16 +460,27 @@
     }
 
     /* KAD ANALISIS & CARTA */
+    .readonly-banner {
+      background: #fffbeb;
+      border: 1.5px solid #f59e0b;
+      color: #92400e;
+      padding: 11px 16px;
+      border-radius: 14px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 18px;
+      display: none;
+      align-items: center;
+      gap: 10px;
+    }
     .analysis-stats-grid {
       display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 10px;
       margin-bottom: 20px;
     }
     @media (max-width: 720px) {
-      .analysis-stats-grid {
-        grid-template-columns: repeat(2, 1fr);
-      }
+      .analysis-stats-grid { grid-template-columns: repeat(2, 1fr); }
     }
     .stat-box {
       background: #f8fafc;
@@ -519,7 +530,7 @@
     }
   </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="../supabase-config.js"></script>
+  <script src="../supabase-guru.js"></script>
 </head>
 <body>
 
@@ -538,6 +549,8 @@
       <span class="app-badge">SISTEM TRec PENDIDIKAN ISLAM</span>
       <h1 class="app-title">Rekod Bacaan Tasmik SK Mantin</h1>
     </div>
+
+    <div id="readonlyBanner" class="readonly-banner"><i class="fas fa-eye"></i> <span>Mod Paparan Sahaja: Hanya guru berjawatan <b>Guru Pendidikan Islam</b> dibenarkan mengemaskini rekod tasmik.</span></div>
 
     <!-- PANEL TAPISAN LENGKAP -->
     <div class="filter-card">
@@ -607,7 +620,7 @@
     <div class="student-grid" id="studentGrid">
       <div style="grid-column: 1/-1; text-align:center; padding:40px; color:#94a3b8;">
         <i class="fas fa-spinner fa-spin fa-2x" style="color:var(--neon-green);"></i>
-        <p style="margin-top:10px;">Sedang memuatkan data murid dari Google Sheets...</p>
+        <p style="margin-top:10px;">Sedang memuatkan data murid dari pangkalan data...</p>
       </div>
     </div>
   </div>
@@ -677,27 +690,23 @@
       <div class="analysis-stats-grid">
         <div class="stat-box">
           <div class="stat-num" id="statTotalFiltered">0</div>
-          <div class="stat-lbl">Jumlah Murid Terpilih</div>
+          <div class="stat-lbl">Jumlah Murid</div>
         </div>
         <div class="stat-box">
-          <div class="stat-num" style="color:#0284c7;" id="statTotalIqra">0</div>
+          <div class="stat-num" style="color:#0284c7;" id="statTotalIqra">0 (0%)</div>
           <div class="stat-lbl">Tahap Iqra' (1-6)</div>
         </div>
         <div class="stat-box">
-          <div class="stat-num" style="color:#10b981;" id="statTotalQuran">0</div>
+          <div class="stat-num" style="color:#10b981;" id="statTotalQuran">0 (0%)</div>
           <div class="stat-lbl">Tahap Al-Quran / Khatam</div>
         </div>
         <div class="stat-box">
-          <div class="stat-num" style="color:#f59e0b;" id="statPctQuran">0%</div>
-          <div class="stat-lbl">Kadar Capai Al-Quran</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-num" style="color:#8b5cf6;" id="statPctKhatam">0%</div>
-          <div class="stat-lbl">Kadar Khatam</div>
+          <div class="stat-num" style="color:#8b5cf6;" id="statPctKhatam">0 (0%)</div>
+          <div class="stat-lbl">Khatam</div>
         </div>
       </div>
 
-      <!-- KOTAK CARTA (DONUT & BAR) -->
+      <!-- KOTAK CARTA -->
       <div class="charts-grid">
         <div class="chart-container-box">
           <div class="chart-title"><i class="fas fa-chart-pie"></i> Taburan Tahap Bacaan (%)</div>
@@ -707,7 +716,7 @@
         </div>
 
         <div class="chart-container-box">
-          <div class="chart-title"><i class="fas fa-chart-bar"></i> Bilangan Murid Mengikut Tahap (Bar)</div>
+          <div class="chart-title"><i class="fas fa-chart-bar"></i> Bilangan Murid Mengikut Tahap</div>
           <div style="position:relative; height:240px;">
             <canvas id="barChart"></canvas>
           </div>
@@ -727,7 +736,7 @@
 
   <script>
     // URL STANDALONE APPS SCRIPT eTASMIK:
-    const ETASMIK_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzf4c8BVEj6ZE2_7B2QejfNyqaZi7GS7_aqQnOTcwwFoGyAR5DYsFzlCNJYBhFWIbY/exec";
+    // Pangkalan data eTasmik kini menggunakan Supabase sepenuhnya
 
     const CLIENT_CACHE_KEY = "trec_client_cache_v1";
     const CLIENT_CACHE_TIME_KEY = "trec_client_cache_time";
@@ -737,6 +746,7 @@
     let currentFilteredStudents = [];
     let dropdownData = {};
     let activeLoggedInTeacher = "";
+    let isUserGPI = false;
     let capturedBase64 = null;
 
     let donutChartInstance = null;
@@ -753,12 +763,18 @@
     function openModal(id) { document.getElementById(id).style.display = 'flex'; }
     function closeModal(id) { document.getElementById(id).style.display = 'none'; }
 
-    window.addEventListener('load', () => {
-      const activeUser = SemanesAuth.getUser();
-      SemanesAuth.verify(false, "../login.html");
+    window.addEventListener('load', async () => {
+      let activeUser = SemanesAuth.getUser();
+      const verified = await SemanesAuth.verify(false, "../login.html");
+      if (verified) activeUser = verified;
       if (activeUser && activeUser.nama) {
         activeLoggedInTeacher = activeUser.nama;
+        isUserGPI = SemanesAuth.isGPI(activeUser);
         document.getElementById('currentTeacherLabel').innerText = activeLoggedInTeacher;
+        if (!isUserGPI) {
+          const banner = document.getElementById('readonlyBanner');
+          if (banner) banner.style.display = 'flex';
+        }
       }
 
       const cachedTime = localStorage.getItem(CLIENT_CACHE_TIME_KEY);
@@ -788,47 +804,27 @@
         document.getElementById('studentGrid').innerHTML = `
           <div style="grid-column: 1/-1; text-align:center; padding:40px; color:#94a3b8;">
             <i class="fas fa-spinner fa-spin fa-2x" style="color:var(--neon-green);"></i>
-            <p style="margin-top:10px;">Sedang memuatkan data murid dari Google Sheets...</p>
+            <p style="margin-top:10px;">Sedang memuatkan data murid dari pangkalan data...</p>
           </div>
         `;
       }
 
       try {
-        const [muridList, pilihanMap, guruList] = await Promise.all([
-          SemanesDB.getMuridList(),
-          SemanesDB.getPilihanMap(),
-          SemanesDB.getGuruList()
-        ]);
-        const sbOpts = SemanesDB.buildDropdownOptions(pilihanMap, guruList);
-        const islamicStudents = muridList
-          .filter(m => (m.agama || "").toUpperCase().trim() === "ISLAM")
-          .map(m => ({
-            rowIndex: m.id,
-            nama: m.nama_murid || "",
-            tahun: m.tahun || "",
-            kelas: m.kelas || "",
-            gambar: m.gambar || "",
-            agama: m.agama || "",
-            bacaan: m.bacaan || "",
-            mukaSurat: m.muka_surat || "",
-            guruTasmik: m.nama_guru_tasmik || "",
-            catatan: m.catatan || "",
-            tarikhKemaskini: m.tarikh_kemaskini || ""
-          }));
-        const data = {
-          success: true,
-          murid: islamicStudents,
-          dropdown: {
-            tahun: sbOpts.tahun,
-            kelas: sbOpts.kelas,
-            bacaan: sbOpts.bacaan,
-            guruTasmik: sbOpts.guruTasmik
-          }
-        };
+        const { data, error } = await window.supabaseClient.rpc('get_etasmik_data', {
+          p_token: SemanesAuth.getToken()
+        });
+        if (error) throw error;
 
         if (data.success) {
           allStudents = data.murid;
-          dropdownData = data.dropdown;
+          dropdownData = data.dropdown || {};
+          try {
+            const gpiList = await SemanesGuru.getGuruTasmikNames();
+            if (gpiList.length > 0) {
+              dropdownData.guruTasmik = gpiList;
+              data.dropdown = dropdownData;
+            }
+          } catch (gErr) { console.warn("Sandaran senarai guru tasmik GAS:", gErr); }
 
           localStorage.setItem(CLIENT_CACHE_KEY, JSON.stringify(data));
           localStorage.setItem(CLIENT_CACHE_TIME_KEY, Date.now().toString());
@@ -1002,9 +998,7 @@
             </div>
           </div>
 
-          <button class="btn-update" onclick="openUpdateModal(${m.rowIndex})">
-            <i class="fas fa-edit"></i> Kemaskini Tasmik
-          </button>
+          ${isUserGPI ? `<button class="btn-update" onclick="openUpdateModal(${m.rowIndex})"><i class="fas fa-edit"></i> Kemaskini Tasmik</button>` : `<div style="text-align:center; font-size:0.76rem; color:#94a3b8; font-weight:700; padding:8px; background:#f8fafc; border-radius:10px; border:1px solid #e2e8f0;"><i class="fas fa-eye"></i> Mod Paparan Sahaja</div>`}
         `;
         grid.appendChild(card);
       });
@@ -1045,7 +1039,6 @@
         if (!b) {
           counts["Belum Ditentukan"]++;
         } else {
-          // Cari tahap yang sepadan
           const matched = knownLevels.find(k => k.toUpperCase() === b);
           if (matched) {
             counts[matched]++;
@@ -1059,14 +1052,14 @@
         }
       });
 
-      // Kemaskini Kad Statistik
-      document.getElementById('statTotalFiltered').innerText = totalFiltered;
-      document.getElementById('statTotalIqra').innerText = totalIqra;
-      document.getElementById('statTotalQuran').innerText = totalQuranKhatam;
-      const pct = totalFiltered > 0 ? Math.round((totalQuranKhatam / totalFiltered) * 100) : 0;
-      document.getElementById('statPctQuran').innerText = `${pct}%`;
+      const pctIqra = totalFiltered > 0 ? Math.round((totalIqra / totalFiltered) * 100) : 0;
+      const pctQuran = totalFiltered > 0 ? Math.round((totalQuranKhatam / totalFiltered) * 100) : 0;
       const pctKhatam = totalFiltered > 0 ? Math.round((totalKhatam / totalFiltered) * 100) : 0;
-      document.getElementById('statPctKhatam').innerText = `${pctKhatam}%`;
+
+      document.getElementById('statTotalFiltered').innerText = totalFiltered;
+      document.getElementById('statTotalIqra').innerText = `${totalIqra} (${pctIqra}%)`;
+      document.getElementById('statTotalQuran').innerText = `${totalQuranKhatam} (${pctQuran}%)`;
+      document.getElementById('statPctKhatam').innerText = `${totalKhatam} (${pctKhatam}%)`;
 
       // Bina / Kemaskini Carta Chart.js
       renderAnalysisCharts(counts);
@@ -1187,6 +1180,7 @@
     // BORANG KEMASKINI & KAMERA
     // ========================================================
     function openUpdateModal(rowIndex) {
+      if (!isUserGPI) { showToast("Hanya Guru Pendidikan Islam dibenarkan mengemaskini rekod tasmik.", true); return; }
       const student = allStudents.find(s => s.rowIndex === rowIndex);
       if (!student) return;
 
@@ -1256,6 +1250,7 @@
 
     async function handleFormSubmit(e) {
       e.preventDefault();
+      if (!isUserGPI) { showToast("Akses dinafikan. Hanya Guru Pendidikan Islam dibenarkan.", true); return; }
       const btn = document.getElementById('btnSubmitTasmik');
       const rowIndex = parseInt(document.getElementById('mRowIndex').value);
       const bacaan = document.getElementById('mBacaan').value;
@@ -1267,7 +1262,7 @@
       btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Menyimpan...';
 
       try {
-        const { data: rpcRes, error: rpcErr } = await window.supabaseClient.rpc("update_tasmik_murid", {
+        const { data: result, error } = await window.supabaseClient.rpc('update_tasmik_murid', {
           p_token: SemanesAuth.getToken(),
           p_id: rowIndex,
           p_bacaan: bacaan,
@@ -1276,8 +1271,7 @@
           p_catatan: catatan,
           p_gambar: capturedBase64 || null
         });
-        if (rpcErr) throw rpcErr;
-        const result = rpcRes || { success: true };
+        if (error) throw error;
         btn.disabled = false;
         btn.innerHTML = '<i class="fas fa-save"></i> Simpan Kemaskini';
 

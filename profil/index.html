@@ -566,10 +566,48 @@
     }
 
     @media print {
-      body * { visibility: hidden !important; }
-      #printableArea, #printableArea * { visibility: visible !important; }
-      #printableArea { position: absolute; left: 0; top: 0; width: 100%; color: #000; }
-      .no-print { display: none !important; }
+      @page { size: A4 portrait; margin: 12mm; }
+      html, body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        min-height: auto !important;
+        height: auto !important;
+        overflow: visible !important;
+      }
+      .container, .toast-msg, .no-print {
+        display: none !important;
+      }
+      .modal-overlay {
+        position: static !important;
+        display: block !important;
+        background: #ffffff !important;
+        backdrop-filter: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        overflow: visible !important;
+        height: auto !important;
+      }
+      .modal-box {
+        position: static !important;
+        background: #ffffff !important;
+        border: none !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        max-width: 100% !important;
+        max-height: none !important;
+        overflow: visible !important;
+        animation: none !important;
+      }
+      #printableArea {
+        position: static !important;
+        width: 100% !important;
+        color: #000000 !important;
+        page-break-inside: avoid;
+      }
       .print-photo-box img { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     }
 
@@ -590,7 +628,7 @@
     }
   </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="../supabase-config.js"></script>
+  <script src="../supabase-guru.js"></script>
 </head>
 <body>
 
@@ -725,8 +763,6 @@
   <div id="toastNotification" class="toast-msg"></div>
 
   <script>
-    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwy0W5NuWBb_dXmBWB4wb5zQ8o-mBz0uvlSNDe7Lz5pVQSbBKaol8IP9e1qjgwrpVztlA/exec";
-
     // KAWALAN KESELAMATAN: WAJIB LOG MASUK SEBELUM BUKA
     const activeUser = SemanesAuth.getUser();
     if (!activeUser || !SemanesAuth.getToken()) {
@@ -767,85 +803,21 @@
       }
 
       try {
-        // 1. Muat Data Murid & Tetapan Sekolah daripada SUPABASE dahulu dan PAPAR SERTA-MERTA
-        const [muridList, pilihanMap] = await Promise.all([
-          SemanesDB.getMuridList(),
-          SemanesDB.getPilihanMap()
-        ]);
-        const ds = pilihanMap.data_sekolah || {};
-        const sesiSemasa = (ds["Sesi Persekolahan"] && ds["Sesi Persekolahan"][0]) ? ds["Sesi Persekolahan"][0] : "Semasa";
-        const filterOpts = {
-          tahun: ds["Tahun"] || [],
-          kelas: ds["Kelas"] || []
-        };
-
-        const buildMergedList = (extraByName = {}) => muridList.map(m => {
-          const key = (m.nama_murid || "").toUpperCase().trim();
-          const ex = extraByName[key] || {};
-          const agamaClean = (m.agama || "").toUpperCase().trim();
-          const cleanGambar = (m.gambar || ex.gambar || "").toString().trim();
-          return {
-            id: m.id,
-            nama: m.nama_murid || "",
-            tahun: m.tahun || "",
-            kelas: m.kelas || "",
-            gambar: cleanGambar,
-            uniform: m.uniform || "-",
-            persatuan: m.persatuan || "-",
-            sukan: m.sukan || "-",
-            rumahSukan: m.rumah_sukan || "-",
-            agama: m.agama || "",
-            isIslam: agamaClean === "ISLAM",
-            bacaan: m.bacaan || "Belum Ditentukan",
-            mukaSurat: m.muka_surat || "-",
-            jawatanMurid: m.jawatan || ex.jawatanMurid || "Tiada",
-            jawatankuasaKelas: ex.jawatankuasaKelas || "Tiada",
-            jawatankuasaKoko: ex.jawatankuasaKoko || "Tiada",
-            laporanPencapaian: ex.laporanPencapaian || "Tiada penyertaan direkodkan"
-          };
+        const { data, error } = await window.supabaseClient.rpc('get_profil_murid_data', {
+          p_token: SemanesAuth.getToken()
         });
+        if (error) throw error;
 
-        // Papar segera data teras + gambar dari Supabase (~200ms) tanpa tunggu Google Sheets
-        globalMuridData = buildMergedList({});
-        currentTahunSemasa = sesiSemasa;
-        setupFilters(filterOpts);
-        filterMuridCards();
-
-        // 2. Gabungkan data tambahan (Jawatankuasa & Pencapaian) daripada Google Sheets secara latar
-        let extraByName = {};
-        try {
-          const fetchUrl = forceRefresh ? `${APPS_SCRIPT_URL}?refresh=true` : APPS_SCRIPT_URL;
-          const gasRes = await fetch(fetchUrl);
-          const gasJson = await gasRes.json();
-          if (gasJson && gasJson.success && Array.isArray(gasJson.murid)) {
-            gasJson.murid.forEach(gm => {
-              const key = (gm.nama || "").toUpperCase().trim();
-              if (key) extraByName[key] = gm;
-            });
-          }
-        } catch (gasErr) {
-          console.warn("Data tambahan GAS tidak tersedia, papar data teras Supabase:", gasErr);
+        if (data && data.success) {
+          globalMuridData = data.murid || [];
+          currentTahunSemasa = data.tahunSemasa || "Semasa";
+          localStorage.setItem(CACHE_KEY_LOCAL, JSON.stringify(data));
+          setupFilters(data.options);
+          filterMuridCards();
+          if (forceRefresh) showToast("Pangkalan data murid berjaya dikemaskini!");
+        } else {
+          showToast("Ralat data: " + data.message, true);
         }
-
-        const finalMurid = buildMergedList(extraByName);
-        globalMuridData = finalMurid;
-        currentTahunSemasa = sesiSemasa;
-        filterMuridCards();
-
-        // Simpan cache dalam try/catch supaya ralat kuota localStorage (gambar base64) tidak halang paparan
-        try {
-          localStorage.setItem(CACHE_KEY_LOCAL, JSON.stringify({
-            success: true,
-            tahunSemasa: sesiSemasa,
-            murid: finalMurid,
-            options: filterOpts
-          }));
-        } catch (quotaErr) {
-          try { localStorage.removeItem(CACHE_KEY_LOCAL); } catch (e) {}
-          console.warn("Cache localStorage penuh (gambar base64), dilangkau:", quotaErr);
-        }
-
-        if (forceRefresh) showToast("Pangkalan data murid berjaya dikemaskini!");
       } catch (err) {
         console.warn("Rangkaian lambat, memaparkan simpanan setempat:", err);
         if (!localSaved) showToast("Ralat menyambung ke pangkalan data.", true);
@@ -915,7 +887,7 @@
         // Avatar: Gambar atau Inisial
         let avatarHtml = '';
         if (m.gambar && (m.gambar.startsWith('http') || m.gambar.startsWith('data:image'))) {
-          avatarHtml = `<img src="${m.gambar}" alt="${m.nama}" loading="lazy" referrerpolicy="no-referrer">`;
+          avatarHtml = `<img src="${m.gambar}" alt="${m.nama}" loading="lazy">`;
         } else {
           const initials = m.nama.split(' ').map(n => n[0]).slice(0, 2).join('');
           avatarHtml = `<div class="avatar-initials">${initials}</div>`;
@@ -1027,7 +999,7 @@
       // Paparan Gambar Murid di Tengah Atas
       const photoBox = document.getElementById('mPhotoContainer');
       if (m.gambar && (m.gambar.startsWith('http') || m.gambar.startsWith('data:image'))) {
-        photoBox.innerHTML = `<img src="${m.gambar}" alt="${m.nama}" referrerpolicy="no-referrer">`;
+        photoBox.innerHTML = `<img src="${m.gambar}" alt="${m.nama}">`;
       } else {
         photoBox.innerHTML = `<div class="print-photo-placeholder">Tiada Gambar</div>`;
       }

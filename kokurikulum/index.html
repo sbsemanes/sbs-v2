@@ -472,7 +472,7 @@
     }
   </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="../supabase-config.js"></script>
+  <script src="../supabase-guru.js"></script>
 </head>
 <body>
 
@@ -1476,7 +1476,7 @@
   <div id="toastNotification" class="toast-msg"></div>
 
   <script>
-    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycby1FuFRrtLzVZbmBzJjoeysWlHdFr6wgW1H8M_H3kBMJufEX5zCA918jGEsrPuEirhBfg/exec";
+    // Pangkalan data Kokurikulum menggunakan Supabase; fail & gambar disimpan di Google Drive
 
     const activeUser = SemanesAuth.getUser();
     if (!activeUser || !SemanesAuth.getToken()) {
@@ -1555,128 +1555,29 @@
         } catch (e) {}
       }
 
-      // Jalankan panggilan Google Apps Script & Supabase secara SERENTAK supaya
-      // data murid/guru/pilihan Supabase tetap dimuatkan walaupun Apps Script perlahan/gagal
-      const [gasResSettled, sbResSettled] = await Promise.allSettled([
-        fetch(APPS_SCRIPT_URL).then(r => r.json()),
-        Promise.all([
-          SemanesDB.getPilihanMap(),
-          SemanesDB.getGuruList(),
-          SemanesDB.getMuridList()
-        ])
-      ]);
-
-      let data = (gasResSettled.status === 'fulfilled' && gasResSettled.value && gasResSettled.value.success)
-        ? gasResSettled.value
-        : (globalKokoData ? Object.assign({}, globalKokoData) : {
-            success: true,
-            efail: [],
-            laporanMingguan: [],
-            laporanPencapaian: [],
-            jawatankuasa: [],
-            kehadiranGuru: [],
-            failKOKO: [],
-            opr: [],
-            keahlianMurid: [],
-            muridMaster: [],
-            guruMaster: [],
-            guruUnitMapping: {},
-            statistikGuru: { totalTidakHadirKeseluruhan: 0, pecahanGuru: {}, senaraiTidakHadir: [] },
-            options: {}
-          });
-
-      const hasGas = (gasResSettled.status === 'fulfilled' && gasResSettled.value && gasResSettled.value.success);
-      const hasSb = (sbResSettled.status === 'fulfilled');
-
-      if (hasSb) {
-        try {
-          const [pilihanMap, guruList, muridList] = sbResSettled.value;
-          const sbOpts = SemanesDB.buildDropdownOptions(pilihanMap, guruList);
-
-          // Pemetaan Guru mengikut unit koko
-          const guruUnitMapping = {};
-          guruList.forEach(g => {
-            [g.uniform, g.persatuan, g.sukan, g.rumah_sukan].forEach(u => {
-              const unitName = (u || "").trim();
-              if (unitName) {
-                if (!guruUnitMapping[unitName]) guruUnitMapping[unitName] = [];
-                if (!guruUnitMapping[unitName].includes(g.nama_guru)) {
-                  guruUnitMapping[unitName].push(g.nama_guru);
-                }
-              }
-            });
-          });
-
-          // Sesi semasa dari Supabase (Data Sekolah) atau sandaran GAS
-          const sesiSemasa = (sbOpts.sesiPersekolahan && sbOpts.sesiPersekolahan[0]) || data.currentSesi || "";
-          if (sesiSemasa) data.currentSesi = sesiSemasa;
-
-          // Peta jumlah kehadiran murid dari Google Sheets (GAS) supaya tidak hilang apabila digabung dengan Supabase
-          const gasAttByName = {};
-          (data.keahlianMurid || []).forEach(gm => {
-            const key = (gm.nama || "").toUpperCase().trim();
-            if (key) gasAttByName[key] = gm;
-          });
-
-          const muridFormatted = muridList.map(m => {
-            const key = (m.nama_murid || "").toUpperCase().trim();
-            const gasRec = gasAttByName[key] || {};
-            return {
-              nama: m.nama_murid || "",
-              sesi: gasRec.sesi || sesiSemasa,
-              tahun: m.tahun || "",
-              kelas: m.kelas || "",
-              uniform: m.uniform || "",
-              persatuan: m.persatuan || "",
-              sukan: m.sukan || "",
-              rumahSukan: m.rumah_sukan || "",
-              attUniform: gasRec.attUniform || 0,
-              attPersatuan: gasRec.attPersatuan || 0,
-              attSukan: gasRec.attSukan || 0,
-              attRumahSukan: gasRec.attRumahSukan || 0,
-              totalHadir: gasRec.totalHadir || 0
-            };
-          });
-
-          const unitSemua = [...new Set([
-            ...sbOpts.uniform, ...sbOpts.persatuan, ...sbOpts.sukan, ...sbOpts.rumahSukan
-          ])];
-
-          data.guruMaster = sbOpts.guru.length ? sbOpts.guru : (data.guruMaster || []);
-          data.guruUnitMapping = Object.keys(guruUnitMapping).length ? guruUnitMapping : (data.guruUnitMapping || {});
-          data.muridMaster = muridFormatted.length ? muridFormatted : (data.muridMaster || []);
-          data.keahlianMurid = muridFormatted.length ? muridFormatted : (data.keahlianMurid || []);
-          data.options = Object.assign({}, data.options || {}, {
-            sesi: sbOpts.sesiPersekolahan.length ? sbOpts.sesiPersekolahan : (data.options?.sesi || []),
-            jawatan: sbOpts.jawatanKoko.length ? sbOpts.jawatanKoko : (data.options?.jawatan || []),
-            pencapaian: sbOpts.pencapaianKoko.length ? sbOpts.pencapaianKoko : (data.options?.pencapaian || []),
-            peringkat: sbOpts.peringkatKoko.length ? sbOpts.peringkatKoko : (data.options?.peringkat || []),
-            sivik: sbOpts.sivikKoko.length ? sbOpts.sivikKoko : (data.options?.sivik || []),
-            unitKokoSemua: unitSemua.length ? unitSemua : (data.options?.unitKokoSemua || []),
-            noFailList: sbOpts.kokoNamaFail.length ? sbOpts.kokoNamaFail : (data.options?.noFailList || []),
-            kategoriList: sbOpts.kokoKandunganFail.length ? sbOpts.kokoKandunganFail : (data.options?.kategoriList || []),
-            namaDokumenList: sbOpts.kokoNamaDokumen.length ? sbOpts.kokoNamaDokumen : (data.options?.namaDokumenList || []),
-            kategoriKoko: {
-              "Badan Beruniform": sbOpts.uniform,
-              "Kelab & Persatuan": sbOpts.persatuan,
-              "Sukan & Permainan": sbOpts.sukan,
-              "Rumah Sukan": sbOpts.rumahSukan
-            }
-          });
-        } catch (sbErr) {
-          console.warn("Ralat memproses data Supabase (Kokurikulum):", sbErr);
+      try {
+        const { data, error } = await window.supabaseClient.rpc('get_koko_data', {
+          p_token: SemanesAuth.getToken()
+        });
+        if (error) throw error;
+        if (data && data.success) {
+          try {
+            const [guruNames, guruUnitMapping] = await Promise.all([
+              SemanesGuru.getGuruNames(),
+              SemanesGuru.getGuruUnitMapping()
+            ]);
+            if (guruNames.length > 0) data.guruMaster = guruNames;
+            if (Object.keys(guruUnitMapping).length > 0) data.guruUnitMapping = guruUnitMapping;
+          } catch (e) { console.warn("Sandaran guru GAS (Kokurikulum):", e); }
+          globalKokoData = data;
+          localStorage.setItem(CACHE_KEY_LOCAL, JSON.stringify(data));
+          renderUI(data);
+        } else {
+          showToast("Ralat data: " + data.error, true);
         }
-      }
-
-      if (hasGas || hasSb) {
-        globalKokoData = data;
-        localStorage.setItem(CACHE_KEY_LOCAL, JSON.stringify(data));
-        renderUI(data);
-        if (!hasGas) {
-          showToast("Data murid & unit Supabase dimuatkan (Google Sheets lambat/offline).", true);
-        }
-      } else if (!localSaved) {
-        showToast("Ralat menyambung ke pangkalan data.", true);
+      } catch (err) {
+        console.warn("Rangkaian lambat, memaparkan cache:", err);
+        if (!localSaved) showToast("Ralat menyambung ke pangkalan data.", true);
       }
     }
 
@@ -1999,10 +1900,10 @@
       const m = globalKokoData.keahlianMurid[idx];
       const nama = m.nama.trim().toLowerCase();
 
-      const jwMurid = (globalKokoData.jawatankuasa || []).filter(j => j.nama.trim().toLowerCase() === nama);
+      const jwMurid = globalKokoData.jawatankuasa.filter(j => j.nama.trim().toLowerCase() === nama);
       const jwString = jwMurid.length > 0 ? jwMurid.map(j => `${j.jawatan} (${j.unit})`).join(', ') : 'Tiada';
 
-      const pMurid = (globalKokoData.laporanPencapaian || []).filter(p => (p.peserta || '').toLowerCase().includes(nama));
+      const pMurid = globalKokoData.laporanPencapaian.filter(p => (p.peserta || '').toLowerCase().includes(nama));
       const pString = pMurid.length > 0 ? pMurid.map(p => `${p.pencapaian} - ${p.program} (${p.peringkat})`).join('<br>') : 'Tiada penyertaan direkodkan';
 
       document.getElementById('pCardNama').innerText = m.nama;
@@ -2187,42 +2088,36 @@
       }
 
       try {
-        let fileData = fileInput ? await fileToBase64(fileInput) : null;
-        const payload = {
-          action: 'simpan_fail_koko',
-          data: {
+        const finalUrl = urlManual || await SemanesDrive.uploadToDriveIfConfigured(fileInput, 'koko_fail');
+        const { data: result, error } = await window.supabaseClient.rpc('simpan_koko_data', {
+          p_token: SemanesAuth.getToken(),
+          p_action: 'simpan_fail_koko',
+          p_payload: {
             sesi: document.getElementById('kokoSesi').value,
             unit: document.getElementById('kokoUnit').value,
             noFail: document.getElementById('kokoNoFail').value,
             namaDokumen: document.getElementById('kokoNamaDokumen').value,
             kategori: document.getElementById('kokoKategori').value,
-            file: fileData,
-            urlManual: urlManual,
+            url: finalUrl,
             dimuatNaikOleh: document.getElementById('kokoPelapor').value
           }
-        };
-
-        const res = await fetch(APPS_SCRIPT_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(payload)
         });
-        const result = await res.json();
+        if (error) throw error;
         btn.disabled = false;
         btn.innerHTML = '<i class="fas fa-save"></i> Simpan Dokumen';
 
-        if (result.success) {
+        if (result && result.success) {
           showToast('Fail KOKO berjaya dimuat naik & direkodkan!');
           closeModal('modalFailKOKO');
           document.getElementById('formFailKOKO').reset();
           fetchKokoData();
         } else {
-          showToast('Ralat: ' + result.message, true);
+          showToast('Ralat: ' + ((result && result.message) || 'Gagal menyimpan.'), true);
         }
       } catch (err) {
         btn.disabled = false;
         btn.innerHTML = '<i class="fas fa-save"></i> Simpan Dokumen';
-        showToast('Ralat sambungan: ' + err.toString(), true);
+        showToast('Ralat: ' + (err.message || err.toString()), true);
       }
     }
 
@@ -2243,40 +2138,34 @@
       }
 
       try {
-        let fileData = fileInput ? await fileToBase64(fileInput) : null;
-        const payload = {
-          action: 'simpan_opr_koko',
-          data: {
+        const finalUrl = urlManual || await SemanesDrive.uploadToDriveIfConfigured(fileInput, 'koko_opr');
+        const { data: result, error } = await window.supabaseClient.rpc('simpan_koko_data', {
+          p_token: SemanesAuth.getToken(),
+          p_action: 'simpan_opr_koko',
+          p_payload: {
             sesi: document.getElementById('oprSesi').value,
             unit: document.getElementById('oprUnit').value,
             tajuk: document.getElementById('oprTajuk').value,
-            file: fileData,
-            urlManual: urlManual,
+            url: finalUrl,
             disediakanOleh: document.getElementById('oprPelapor').value
           }
-        };
-
-        const res = await fetch(APPS_SCRIPT_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(payload)
         });
-        const result = await res.json();
+        if (error) throw error;
         btn.disabled = false;
         btn.innerHTML = '<i class="fas fa-save"></i> Simpan OPR';
 
-        if (result.success) {
+        if (result && result.success) {
           showToast('Fail OPR KOKO berjaya dimuat naik!');
           closeModal('modalOPR');
           document.getElementById('formOPRKOKO').reset();
           fetchKokoData();
         } else {
-          showToast('Ralat: ' + result.message, true);
+          showToast('Ralat: ' + ((result && result.message) || 'Gagal menyimpan.'), true);
         }
       } catch (err) {
         btn.disabled = false;
         btn.innerHTML = '<i class="fas fa-save"></i> Simpan OPR';
-        showToast('Ralat sambungan: ' + err.toString(), true);
+        showToast('Ralat: ' + (err.message || err.toString()), true);
       }
     }
 
@@ -2481,26 +2370,12 @@
         const div = document.createElement('div');
         div.className = 'checkbox-item';
         div.style.cssText = "display:flex; justify-content:space-between; padding:8px 12px; background:#fff; border-radius:8px; margin-bottom:4px; border:1px solid #f1f5f9;";
-
-        const lbl = document.createElement('label');
-        lbl.setAttribute('for', `pck_peserta_${idx}`);
-        lbl.style.cssText = "cursor:pointer; flex:1;";
-        const bEl = document.createElement('b');
-        bEl.textContent = m.nama;
-        const spanEl = document.createElement('span');
-        spanEl.style.color = '#64748b';
-        spanEl.textContent = ` (${m.tahun} ${m.kelas})`;
-        lbl.appendChild(bEl);
-        lbl.appendChild(spanEl);
-
-        const chk = document.createElement('input');
-        chk.type = 'checkbox';
-        chk.id = `pck_peserta_${idx}`;
-        chk.checked = isChecked;
-        chk.addEventListener('change', () => handlePesertaToggle(m.nama, chk.checked));
-
-        div.appendChild(lbl);
-        div.appendChild(chk);
+        div.innerHTML = `
+          <label for="pck_peserta_${idx}" style="cursor:pointer; flex:1;">
+            <b>${m.nama}</b> <span style="color:#64748b;">(${m.tahun} ${m.kelas})</span>
+          </label>
+          <input type="checkbox" id="pck_peserta_${idx}" ${isChecked ? 'checked' : ''} onchange="handlePesertaToggle('${m.nama}', this.checked)">
+        `;
         container.appendChild(div);
       });
     }
@@ -2548,26 +2423,12 @@
         const div = document.createElement('div');
         div.className = 'checkbox-item';
         div.style.cssText = "display:flex; justify-content:space-between; padding:8px 12px; background:#fff; border-radius:8px; margin-bottom:4px; border:1px solid #f1f5f9;";
-
-        const lbl = document.createElement('label');
-        lbl.setAttribute('for', `pck_jw_${idx}`);
-        lbl.style.cssText = "cursor:pointer; flex:1;";
-        const bEl = document.createElement('b');
-        bEl.textContent = m.nama;
-        const spanEl = document.createElement('span');
-        spanEl.style.color = '#64748b';
-        spanEl.textContent = ` (${m.tahun} ${m.kelas})`;
-        lbl.appendChild(bEl);
-        lbl.appendChild(spanEl);
-
-        const rad = document.createElement('input');
-        rad.type = 'radio';
-        rad.name = 'jwMuridRadioPick';
-        rad.id = `pck_jw_${idx}`;
-        rad.addEventListener('change', () => handleJwRadioPick(m.nama, m.tahun, m.kelas));
-
-        div.appendChild(lbl);
-        div.appendChild(rad);
+        div.innerHTML = `
+          <label for="pck_jw_${idx}" style="cursor:pointer; flex:1;">
+            <b>${m.nama}</b> <span style="color:#64748b;">(${m.tahun} ${m.kelas})</span>
+          </label>
+          <input type="radio" name="jwMuridRadioPick" id="pck_jw_${idx}" onchange="handleJwRadioPick('${m.nama}', '${m.tahun}', '${m.kelas}')">
+        `;
         container.appendChild(div);
       });
     }
@@ -2701,19 +2562,16 @@
       btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Menyimpan...';
 
       try {
-        const res = await fetch(APPS_SCRIPT_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            action: 'simpan_kehadiran_murid_log',
-            formData: {
-              sesi, kategori: kat, unit, jumlah: total, hadir, peratus,
-              senaraiMuridHadir: senaraiMuridHadir,
-              direkodOleh: activeUser ? activeUser.nama : 'Guru SK Mantin'
-            }
-          })
+        const { data: result, error } = await window.supabaseClient.rpc('simpan_koko_data', {
+          p_token: SemanesAuth.getToken(),
+          p_action: 'simpan_kehadiran_murid_log',
+          p_payload: {
+            sesi, kategori: kat, unit, jumlah: total, hadir, peratus,
+            senaraiMuridHadir: senaraiMuridHadir,
+            direkodOleh: activeUser ? activeUser.nama : 'Guru SK Mantin'
+          }
         });
-        const result = await res.json();
+        if (error) throw error;
         btn.disabled = false;
         btn.innerHTML = '<i class="fas fa-save"></i> Simpan Kehadiran';
 
@@ -2760,10 +2618,13 @@
       const guruChecked = Array.from(document.querySelectorAll('#guruPembimbingCheckboxes input:checked')).map(i => i.value);
 
       try {
+        const f1 = document.getElementById('mG1').files[0];
+        const f2 = document.getElementById('mG2').files[0];
+        const f3 = document.getElementById('mG3').files[0];
         const [g1, g2, g3] = await Promise.all([
-          fileToBase64(document.getElementById('mG1').files[0]),
-          fileToBase64(document.getElementById('mG2').files[0]),
-          fileToBase64(document.getElementById('mG3').files[0])
+          f1 ? SemanesDrive.uploadToDriveIfConfigured(f1, 'koko_mingguan') : Promise.resolve(''),
+          f2 ? SemanesDrive.uploadToDriveIfConfigured(f2, 'koko_mingguan') : Promise.resolve(''),
+          f3 ? SemanesDrive.uploadToDriveIfConfigured(f3, 'koko_mingguan') : Promise.resolve('')
         ]);
 
         const formData = {
@@ -2778,16 +2639,16 @@
           kbat: document.getElementById('mKbat').value,
           kehadiran: document.getElementById('mKehadiran').value,
           guruPembimbing: guruChecked.join(', '),
-          g1File: g1, g2File: g2, g3File: g3,
+          gambar1: g1, gambar2: g2, gambar3: g3,
           disediakanOleh: document.getElementById('mPelapor').value
         };
 
-        const res = await fetch(APPS_SCRIPT_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'simpan_laporan_mingguan', formData })
+        const { data: result, error } = await window.supabaseClient.rpc('simpan_koko_data', {
+          p_token: SemanesAuth.getToken(),
+          p_action: 'simpan_laporan_mingguan',
+          p_payload: formData
         });
-        const result = await res.json();
+        if (error) throw error;
         btn.disabled = false;
         btn.innerHTML = '<i class="fas fa-save"></i> Simpan Laporan';
 
@@ -2813,10 +2674,13 @@
       btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Menyimpan...';
 
       try {
+        const f1 = document.getElementById('pG1').files[0];
+        const f2 = document.getElementById('pG2').files[0];
+        const f3 = document.getElementById('pG3').files[0];
         const [g1, g2, g3] = await Promise.all([
-          fileToBase64(document.getElementById('pG1').files[0]),
-          fileToBase64(document.getElementById('pG2').files[0]),
-          fileToBase64(document.getElementById('pG3').files[0])
+          f1 ? SemanesDrive.uploadToDriveIfConfigured(f1, 'koko_pencapaian') : Promise.resolve(''),
+          f2 ? SemanesDrive.uploadToDriveIfConfigured(f2, 'koko_pencapaian') : Promise.resolve(''),
+          f3 ? SemanesDrive.uploadToDriveIfConfigured(f3, 'koko_pencapaian') : Promise.resolve('')
         ]);
 
         const formData = {
@@ -2825,16 +2689,16 @@
           peringkat: document.getElementById('pPeringkat').value,
           pencapaian: document.getElementById('pPencapaian').value,
           peserta: document.getElementById('pPeserta').value,
-          g1File: g1, g2File: g2, g3File: g3,
+          gambar1: g1, gambar2: g2, gambar3: g3,
           penyelaras: document.getElementById('pPenyelaras').value
         };
 
-        const res = await fetch(APPS_SCRIPT_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'simpan_pencapaian', formData })
+        const { data: result, error } = await window.supabaseClient.rpc('simpan_koko_data', {
+          p_token: SemanesAuth.getToken(),
+          p_action: 'simpan_pencapaian',
+          p_payload: formData
         });
-        const result = await res.json();
+        if (error) throw error;
         btn.disabled = false;
         btn.innerHTML = '<i class="fas fa-check"></i> Simpan Pencapaian';
 
@@ -2869,12 +2733,12 @@
       };
 
       try {
-        const res = await fetch(APPS_SCRIPT_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'simpan_jawatankuasa', formData })
+        const { data: result, error } = await window.supabaseClient.rpc('simpan_koko_data', {
+          p_token: SemanesAuth.getToken(),
+          p_action: 'simpan_jawatankuasa',
+          p_payload: formData
         });
-        const result = await res.json();
+        if (error) throw error;
         btn.disabled = false;
         btn.innerHTML = '<i class="fas fa-save"></i> Lantik Jawatankuasa';
 
@@ -2909,12 +2773,12 @@
       };
 
       try {
-        const res = await fetch(APPS_SCRIPT_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'simpan_kehadiran_guru', formData })
+        const { data: result, error } = await window.supabaseClient.rpc('simpan_koko_data', {
+          p_token: SemanesAuth.getToken(),
+          p_action: 'simpan_kehadiran_guru',
+          p_payload: formData
         });
-        const result = await res.json();
+        if (error) throw error;
         btn.disabled = false;
         btn.innerHTML = '<i class="fas fa-check"></i> Rekod Kehadiran';
 

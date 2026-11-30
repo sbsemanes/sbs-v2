@@ -261,7 +261,7 @@
     @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
   </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="./supabase-config.js"></script>
+  <script src="./supabase-guru.js"></script>
 </head>
 <body>
 
@@ -495,7 +495,6 @@
     if (!SemanesAuth.getToken()) {
       window.location.href = "./login.html";
     }
-    // Sahkan sesi secara latar dengan pelayan Supabase
     SemanesAuth.verify(false, "./login.html");
 
     const namaGuru = activeUser.nama || activeUser.Nama || activeUser.NAMA || "Guru SK Mantin";
@@ -513,8 +512,6 @@
         ? `${perananGuru} | ${jawatanGuru}` 
         : perananGuru;
     }
-
-    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx8zXrm-gkbNTmWF4Td_jvNmwGDDyINJz6Ub0KeqpLXw8blt5-lL1idBe5DdOOAB81s6w/exec";
 
     const isAdmin = perananGuru.toLowerCase() === "admin";
 
@@ -586,34 +583,23 @@
       }
 
       try {
-        const response = await fetch(APPS_SCRIPT_URL, {
-          method: 'GET',
-          mode: 'cors',
-          redirect: 'follow'
+        const { data: freshData, error } = await window.supabaseClient.rpc('get_homepage_data', {
+          p_token: SemanesAuth.getToken()
         });
-        const freshData = await response.json();
+        if (error) throw error;
 
-        if (freshData.success || !freshData.error) {
+        if (freshData && (freshData.success || !freshData.error)) {
           try {
-            const [pilihanMap, guruList] = await Promise.all([
-              SemanesDB.getPilihanMap(),
-              SemanesDB.getGuruList()
-            ]);
-            const sbOpts = SemanesDB.buildDropdownOptions(pilihanMap, guruList);
-            freshData.dropdown = Object.assign({}, freshData.dropdown || {}, {
-              guru: sbOpts.guru,
-              bilikKhas: sbOpts.bilikKhas,
-              tahun: sbOpts.tahun,
-              kelas: sbOpts.kelas
-            });
-          } catch (sbErr) {
-            console.warn("Sandaran dropdown GAS digunakan:", sbErr);
-          }
+            const guruNames = await SemanesGuru.getGuruNames();
+            if (guruNames.length > 0) {
+              freshData.dropdown = Object.assign({}, freshData.dropdown || {}, { guru: guruNames });
+            }
+          } catch (e) { console.warn("Sandaran senarai guru:", e); }
           localStorage.setItem(CACHE_KEY_LOCAL, JSON.stringify(freshData));
           renderHomepage(freshData);
         }
       } catch (err) {
-        if (!localSaved) showToast("Gagal memuatkan data dari pelayan.", true);
+        if (!localSaved) showToast("Gagal memuatkan data dari pelayan Supabase.", true);
       }
     }
 
@@ -765,30 +751,26 @@
       };
 
       try {
-        const res = await fetch(APPS_SCRIPT_URL, {
-          method: 'POST',
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            action: "tempahan",
-            formData: formData
-          })
+        const { data: result, error } = await window.supabaseClient.rpc('simpan_tempahan_bilik', {
+          p_token: SemanesAuth.getToken(),
+          p_data: formData
         });
-        const result = await res.json();
+        if (error) throw error;
 
         btn.disabled = false;
         btn.innerHTML = '<i class="fas fa-paper-plane"></i> Hantar Tempahan';
 
-        if (result.success) {
+        if (result && result.success) {
           showToast('Tempahan bilik khas berjaya disimpan!');
           closeBookingModal();
           fetchAllData();
         } else {
-          showToast(result.message || 'Tempahan gagal dibuat.', true);
+          showToast((result && result.message) || 'Tempahan gagal dibuat.', true);
         }
       } catch (err) {
         btn.disabled = false;
         btn.innerHTML = '<i class="fas fa-paper-plane"></i> Hantar Tempahan';
-        showToast('Ralat sambungan: ' + err.toString(), true);
+        showToast('Ralat sambungan: ' + (err.message || err.toString()), true);
       }
     }
 
@@ -914,21 +896,14 @@
       tb.innerHTML = '<tr><td colspan="15" style="text-align:center; padding:30px; color:#94a3b8;"><i class="fas fa-spinner fa-spin"></i> Memuatkan pangkalan Data Murid...</td></tr>';
 
       try {
-        const [muridList, pilihanMap, guruList] = await Promise.all([
-          SemanesDB.getMuridList(),
-          SemanesDB.getPilihanMap(),
-          SemanesDB.getGuruList()
-        ]);
-        const MURID_HEADERS_SB = ["Nama Murid", "Tahun", "Kelas", "Gambar", "Uniform", "Persatuan", "Sukan", "Rumah Sukan", "Agama", "Bacaan", "Muka Surat", "Nama Guru Tasmik", "Catatan", "Tarikh Kemaskini", "Jawatan"];
-        const MURID_KEYS_SB = ["nama_murid", "tahun", "kelas", "gambar", "uniform", "persatuan", "sukan", "rumah_sukan", "agama", "bacaan", "muka_surat", "nama_guru_tasmik", "catatan", "tarikh_kemaskini", "jawatan"];
-        const data = {
-          success: true,
-          headers: MURID_HEADERS_SB,
-          rows: muridList.map(m => ({ rowIndex: m.id, values: MURID_KEYS_SB.map(k => m[k] || "") })),
-          dropdownOptions: SemanesDB.buildDropdownOptions(pilihanMap, guruList)
-        };
+        const { data, error } = await window.supabaseClient.rpc('admin_get_table_data', {
+          p_token: SemanesAuth.getToken(),
+          p_db_key: 'db_sekolah',
+          p_sheet_name: 'Data Murid'
+        });
+        if (error) throw error;
 
-        if (data.success) {
+        if (data && data.success) {
           muridHeaders = data.headers || [];
           muridRows = data.rows || [];
           muridDropdownOptions = data.dropdownOptions || data.muridOptions || {};
@@ -1262,33 +1237,49 @@
 
       btn.disabled = true;
       btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Menyimpan...';
-      const action = isEditingMurid ? 'admin_update_row' : 'admin_add_row';
+
+      const muridPayload = {};
+      muridHeaders.forEach((h, i) => {
+        const hu = (h || '').toUpperCase().trim();
+        const v = rowData[i] !== undefined ? rowData[i] : '';
+        if (hu.includes('NAMA MURID')) muridPayload.nama_murid = v;
+        else if (hu === 'TAHUN') muridPayload.tahun = v;
+        else if (hu === 'KELAS') muridPayload.kelas = v;
+        else if (hu === 'AGAMA') muridPayload.agama = v;
+        else if (hu.includes('UNIFORM')) muridPayload.uniform = v;
+        else if (hu.includes('PERSATUAN') || hu.includes('KELAB')) muridPayload.persatuan = v;
+        else if (hu.includes('SUKAN') && !hu.includes('RUMAH')) muridPayload.sukan = v;
+        else if (hu.includes('RUMAH')) muridPayload.rumah_sukan = v;
+        else if (hu === 'JAWATAN') muridPayload.jawatan = v;
+        else if (hu === 'GAMBAR') muridPayload.gambar = v;
+        else if (hu === 'BACAAN') muridPayload.bacaan = v;
+        else if (hu.includes('MUKA SURAT') || hu === 'MUKASURAT') muridPayload.muka_surat = v;
+        else if (hu.includes('GURU') && hu.includes('TASMIK')) muridPayload.nama_guru_tasmik = v;
+        else if (hu === 'CATATAN') muridPayload.catatan = v;
+        else if (hu.includes('TARIKH')) muridPayload.tarikh_kemaskini = v;
+      });
 
       try {
-        const MURID_KEYS_SB = ["nama_murid", "tahun", "kelas", "gambar", "uniform", "persatuan", "sukan", "rumah_sukan", "agama", "bacaan", "muka_surat", "nama_guru_tasmik", "catatan", "tarikh_kemaskini", "jawatan"];
-        const payload = {};
-        MURID_KEYS_SB.forEach((k, idx) => { payload[k] = rowData[idx] !== undefined ? rowData[idx] : ""; });
-        const { data: rpcRes, error: rpcErr } = await window.supabaseClient.rpc("admin_upsert_murid", {
+        const { data: result, error } = await window.supabaseClient.rpc('admin_upsert_murid', {
           p_token: SemanesAuth.getToken(),
-          p_id: isEditingMurid ? parseInt(rowIndex, 10) : null,
-          p_data: payload
+          p_id: isEditingMurid && rowIndex ? parseInt(rowIndex, 10) : null,
+          p_data: muridPayload
         });
-        if (rpcErr) throw rpcErr;
-        const result = rpcRes || { success: true };
+        if (error) throw error;
         btn.disabled = false;
         btn.innerHTML = 'Simpan Rekod';
 
-        if (result.success) {
+        if (result && result.success) {
           showToast(isEditingMurid ? "Data murid berjaya dikemas kini!" : "Murid baharu berjaya didaftarkan!");
           closeMuridFormModal();
           fetchMuridData();
         } else {
-          showToast("Ralat: " + result.message, true);
+          showToast("Ralat: " + ((result && result.message) || "Gagal menyimpan."), true);
         }
       } catch (err) {
         btn.disabled = false;
         btn.innerHTML = 'Simpan Rekod';
-        showToast("Ralat sambungan: " + err.toString(), true);
+        showToast("Ralat sambungan: " + (err.message || err.toString()), true);
       }
     }
 
@@ -1296,20 +1287,19 @@
       if (!confirm(`Adakah anda pasti ingin memadam rekod murid pada baris ${rowIndex}?`)) return;
 
       try {
-        const { data: rpcRes, error: rpcErr } = await window.supabaseClient.rpc("admin_delete_murid", {
+        const { data: result, error } = await window.supabaseClient.rpc('admin_delete_murid', {
           p_token: SemanesAuth.getToken(),
           p_id: parseInt(rowIndex, 10)
         });
-        if (rpcErr) throw rpcErr;
-        const result = rpcRes || { success: true };
-        if (result.success) {
+        if (error) throw error;
+        if (result && result.success) {
           showToast("Rekod murid berjaya dipadam!");
           fetchMuridData();
         } else {
-          showToast("Gagal memadam: " + result.message, true);
+          showToast("Gagal memadam: " + ((result && result.message) || "Ralat."), true);
         }
       } catch (err) {
-        showToast("Ralat sambungan: " + err.toString(), true);
+        showToast("Ralat sambungan: " + (err.message || err.toString()), true);
       }
     }
   </script>

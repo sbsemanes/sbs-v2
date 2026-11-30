@@ -18,7 +18,7 @@
 
   <!-- Supabase CDN Client -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="./supabase-config.js"></script>
+  <script src="./supabase-guru.js"></script>
 
   <style>
     :root {
@@ -381,14 +381,14 @@
 
   <script>
     window.addEventListener('load', async () => {
-      // Semak jika sesi token sedia ada (termasuk Remember Me) dan sahkan dengan pelayan Supabase
-      const existingToken = SemanesAuth.getToken();
-      if (existingToken) {
+      localStorage.removeItem("semanes_remembered_user");
+      const token = SemanesAuth.getToken();
+      if (token) {
         try {
-          const { data, error } = await window.supabaseClient.rpc('verify_session', { p_token: existingToken });
+          const { data, error } = await window.supabaseClient.rpc('verify_session', { p_token: token });
           if (!error && data && data.valid) {
-            const isRemembered = !!localStorage.getItem("semanes_token");
-            SemanesAuth.saveSession(existingToken, data.user, isRemembered);
+            const isRem = !!localStorage.getItem("semanes_token");
+            SemanesAuth.saveSession(token, data.user, isRem);
             if (data.user.peranan && data.user.peranan.toLowerCase() === "admin") {
               showAdminChoice(data.user.nama);
             } else {
@@ -398,12 +398,8 @@
           } else {
             SemanesAuth.clearSession();
           }
-        } catch (e) {
-          console.warn("Ralat semakan sesi:", e);
-        }
+        } catch (e) {}
       }
-      // Pastikan tiada kata laluan lama tertinggal di localStorage
-      localStorage.removeItem("semanes_remembered_user");
     });
 
     function showAdminChoice(namaGuru) {
@@ -439,9 +435,7 @@
       btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Mengesahkan...';
 
       try {
-        // Sahkan log masuk secara selamat di pelayan Supabase (bcrypt + session token)
         const result = await SemanesAuth.login(u, p, isRemember);
-
         if (result && result.success) {
           const user = result.user;
           if (user.peranan && user.peranan.toLowerCase() === "admin") {
@@ -450,9 +444,7 @@
             alertBox.className = "alert-box alert-success";
             alertBox.innerText = "Log masuk berjaya! Membuka portal...";
             alertBox.style.display = "block";
-            setTimeout(() => {
-              window.location.href = "./index.html";
-            }, 500);
+            setTimeout(() => { window.location.href = "./index.html"; }, 500);
           }
         } else {
           btn.disabled = false;
@@ -465,7 +457,7 @@
         btn.disabled = false;
         btn.innerHTML = '<i class="fas fa-sign-in-alt"></i> Log Masuk';
         alertBox.className = "alert-box alert-error";
-        alertBox.innerText = "Ralat capaian ke pangkalan data Supabase.";
+        alertBox.innerText = "Ralat capaian ke pangkalan data.";
         alertBox.style.display = "block";
       }
     }
